@@ -1,0 +1,26 @@
+name: Check DevLab Dispatch
+
+on:
+  push:
+    branches:
+      - ci/check-devlab-dispatch
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-devlab-dispatch:
+    name: Check DevLab Dispatch (Linux Strix Halo)
+    runs-on: [self-hosted, Linux, devlab-dispatch, strix-halo]
+    timeout-minutes: 5
+    steps:
+      - name: Print runner info
+        run: |
+          echo "DevLab Dispatch authorized for ${{ github.repository }}"
+          echo "Runner name: ${{ runner.name }}"
+          echo "Runner OS: ${{ runner.os }}"
+          echo "Runner arch: ${{ runner.arch }}"
+          hostname
+          uname -a
+          date -u
