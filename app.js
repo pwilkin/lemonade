@@ -7,7 +7,7 @@ const SPEED_METRICS = [
   { key: "pp_d32k", title: "Prefill, depth 32k", unit: "tokens/s, ~32k-token prompt", get: (r) => r.speed?.d32k?.prefill_tps, digits: 0 },
   { key: "tg_d0", title: "Decode, depth 0", unit: "tokens/s, one request", get: (r) => r.speed?.d0?.decode_tps, digits: 1 },
   { key: "tg_d32k", title: "Decode, depth 32k", unit: "tokens/s, one request after a 32k prompt", get: (r) => r.speed?.d32k?.decode_tps, digits: 1 },
-  { key: "tg_all", title: "Decode, all slots", unit: "tokens/s summed over concurrent requests", get: (r) => r.speed?.concurrent?.aggregate_tps, digits: 1, note: (r) => r.speed?.concurrent ? `${r.speed.concurrent.concurrency} at once` : "" },
+  { key: "tg_all", title: "Decode, all slots", unit: "tokens/s summed over concurrent requests", get: (r) => r.speed?.concurrent?.aggregate_tps, digits: 1, note: (r) => r.speed?.concurrent ? `${r.speed.concurrent.concurrency} at once` : "", missing: () => "one slot only" },
 ];
 
 const QUALITY_METRICS = [
@@ -90,9 +90,14 @@ function suiteStatus(s) {
   return "failed";
 }
 
+function isUnsupported(r) {
+  return state.data.unsupported.some((u) => u.model === r.model.key && u.engine === r.engine.id);
+}
+
 function selectedResults() {
   const rs = state.data.results.filter(
     (r) =>
+      !isUnsupported(r) &&
       (r.profile || "full") === state.profile &&
       state.models.has(r.model.key) &&
       state.engines.has(r.engine.id) &&
@@ -202,7 +207,8 @@ function barChart(metric, rows, maxFixed) {
       body.push(g);
     } else {
       const st = metric.suite ? it.r.status?.[metric.suite] : it.r.status?.speed;
-      const t = svgEl("text", { x: labelW + 4, y: cy + 4, class: "muted" }, shortStatus(st));
+      const label = suiteStatus(st) === "ok" ? (metric.missing ? metric.missing(it.r) : "not measured") : shortStatus(st);
+      const t = svgEl("text", { x: labelW + 4, y: cy + 4, class: "muted" }, label);
       t.append(svgEl("title", {}, statusText(st)));
       body.push(t);
     }
@@ -306,7 +312,7 @@ const COLUMNS = [
   { key: "engine", label: "Engine", get: (r) => engineLabel(r.engine.id), render: (r) => [engineLabel(r.engine.id), r.model.experimental ? el("span", { class: "tag" }, "experimental") : null] },
   { key: "quant", label: "Quant", get: (r) => r.model.quant || "" },
   { key: "slots", label: "Slots", num: true, get: (r) => r.phases?.load_eval?.slots ?? r.phases?.load_agentic?.slots },
-  { key: "mtp", label: "MTP", get: (r) => mtpText(r) },
+  { key: "mtp", label: "Spec. decoding", get: (r) => mtpText(r) },
   ...SPEED_METRICS.map((m) => ({ key: m.key, label: m.title.replace("Prefill, ", "PP ").replace("Decode, ", "TG ").replace("all slots", "all"), num: true, get: m.get, digits: m.digits })),
   ...QUALITY_METRICS.map((m) => ({ key: m.key, label: m.title.replace("Humanity's Last Exam", "HLE").replace(" resolved", "").replace(" pass@1", ""), num: true, get: m.get, digits: m.digits, suite: m.suite })),
   { key: "status", label: "Status", get: (r) => overall(r), render: (r) => el("span", { class: `status ${overall(r)}` }, overall(r)) },
@@ -314,7 +320,8 @@ const COLUMNS = [
 ];
 
 function mtpText(r) {
-  const m = r.phases?.load_agentic?.mtp ?? r.phases?.load_eval?.mtp;
+  const drafted = ["d0", "d32k"].some((d) => r.speed?.[d]?.draft_accept_rate != null);
+  const m = r.config?.speculative ?? (drafted || null) ?? r.phases?.load_agentic?.mtp ?? r.phases?.load_eval?.mtp;
   return m === true ? "on" : m === false ? "off" : "—";
 }
 
@@ -382,7 +389,8 @@ function details(r) {
     ["Slots used", load.slots],
     ["Context per slot", load.context_tokens],
     ["KV layout", load.reported?.kv],
-    ["MTP", mtpText(r)],
+    ["Speculative decoding", mtpText(r)],
+    ["Generation cap", r.config?.generation_cap ? `${r.config.generation_cap} tokens (engine context not settable)` : null],
     ["Sampling", r.config?.sampling ? JSON.stringify(r.config.sampling) : null],
     ["Runner", r.run?.runner],
   ]), load.options ? el("pre", {}, "load " + JSON.stringify(load.options)) : null,
@@ -453,7 +461,7 @@ function renderTiles(rows) {
     tile("Pairs shown", rows.length, `${done} complete`),
     tile("Workflow runs", runs, "all profiles"),
     tile("Last result", last ? last.slice(0, 10) : "—", last ? last.slice(11, 16) + " UTC" : ""),
-    tile("HLE judge", state.data.judge || "—", "fixed for every row"),
+    tile("HLE judge", state.data.judge || "—", "current judge; each row records the one it used"),
   );
 }
 
