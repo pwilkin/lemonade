@@ -1,0 +1,30 @@
+{
+ "schema": 1,
+ "profile": "full",
+ "missing": true,
+ "run": {
+  "id": "50103465738",
+  "url": "https://github.com/pwilkin/lemonade/actions/runs/50103465738"
+ },
+ "engine": {
+  "id": "llamacpp-vulkan",
+  "label": "llama.cpp (Vulkan)",
+  "recipe": "llamacpp",
+  "backend": "vulkan"
+ },
+ "model": {
+  "key": "inkling-2-mini",
+  "label": "Inkling-2-Mini",
+  "family": "Inkling 2",
+  "lemonade_model": "Inkling-2-Mini-GGUF",
+  "quant": "UD-Q4_K_XL (GGUF)",
+  "experimental": false
+ },
+ "status": {
+  "speed": "job failed before writing results",
+  "sacb": "job failed before writing results",
+  "humanevalplus": "job failed before writing results",
+  "hle": "job failed before writing results"
+ },
+ "finished_at": "2026-12-17T16:41:40+00:00"
+}
