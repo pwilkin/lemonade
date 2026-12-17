@@ -11,6 +11,8 @@ from lemonade_api import Lemonade, StreamResult
 
 DATASET_REPO = "nvidia/SPEED-Bench"
 DEPTHS = {"d0": "throughput_1k", "d32k": "throughput_32k"}
+MIN_CHARS = {"throughput_1k": 2000, "throughput_32k": 60000}
+PLACEHOLDER = "FULL BENCHMARK DATA SHOULD BE FETCHED"
 
 
 def load_prompts(split: str, per_category: int) -> List[Dict[str, Any]]:
@@ -28,7 +30,9 @@ def load_prompts(split: str, per_category: int) -> List[Dict[str, Any]]:
         if counts.get(cat, 0) >= per_category:
             continue
         turns = [str(t) for t in row["turns"] if str(t).strip()]
-        if not turns:
+        if not turns or PLACEHOLDER in turns[0]:
+            continue
+        if len(turns[0]) < MIN_CHARS.get(split, 0):
             continue
         counts[cat] = counts.get(cat, 0) + 1
         picked.append(

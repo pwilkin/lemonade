@@ -102,7 +102,7 @@ def effective_parallel(
         "context_tokens": par.get("context_tokens") or entry.get("max_context_window"),
         "recipe_options": entry.get("recipe_options"),
         "launch_command": launch,
-        "mtp": any("mtp" in str(a).lower() for a in launch) or None,
+        "mtp": (any("mtp" in str(a).lower() for a in launch) if launch else None),
         "checkpoint": entry.get("checkpoint"),
     }
 
