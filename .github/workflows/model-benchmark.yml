@@ -193,6 +193,9 @@ jobs:
 
       - name: Build the HLE judge's llama-server
         if: contains(inputs.suites, 'hle')
+        continue-on-error: true
+        env:
+          CCACHE_DISABLE: "1"
         run: |
           set -euo pipefail
           root="${XDG_CACHE_HOME:-$HOME/.cache}/model-bench/judge-llama/${JUDGE_LLAMA_SHA:0:12}-gfx1151"
@@ -205,7 +208,7 @@ jobs:
             cmake -B build -S . -DCMAKE_BUILD_TYPE=Release \
               -DGGML_HIP=ON -DGGML_VULKAN=OFF -DGGML_CUDA=OFF \
               -DCMAKE_HIP_COMPILER="$(hipconfig -l)/clang" -DGPU_TARGETS=gfx1151 \
-              -DGGML_HIP_EXPORT_METRICS=Off -DBUILD_SHARED_LIBS=OFF \
+              -DGGML_HIP_EXPORT_METRICS=Off -DBUILD_SHARED_LIBS=OFF -DGGML_CCACHE=OFF \
               -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF
             cmake --build build --target llama-server -j "$(nproc)"
             mkdir -p "$root.tmp.$$"
