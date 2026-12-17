@@ -1,0 +1,7 @@
+requests>=2.31
+pandas>=2.1
+pyarrow>=15
+numpy>=1.26
+huggingface_hub>=0.24
+datasets>=2.20
+tqdm>=4.66

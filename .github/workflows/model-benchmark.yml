@@ -8,9 +8,43 @@ on:
       - .github/workflows/model-benchmark.yml
       - tools/model_bench/**
   workflow_dispatch:
+    inputs:
+      models:
+        description: 'Model keys from tools/model_bench/matrix.json, comma-separated ("pilot" or "all")'
+        required: false
+        default: pilot
+      engines:
+        description: 'Engine ids from tools/model_bench/matrix.json, comma-separated ("pilot" or "all")'
+        required: false
+        default: pilot
+      suites:
+        description: 'Suites to run: speed, sacb, humanevalplus, hle'
+        required: false
+        default: speed,sacb,humanevalplus,hle
+      profile:
+        description: 'full, or smoke for a short end-to-end check'
+        required: false
+        default: full
+        type: choice
+        options: [full, smoke]
+      include_experimental:
+        description: 'Also run pairs marked experimental (custom-registered checkpoints)'
+        required: false
+        default: true
+        type: boolean
+      publish:
+        description: 'Publish results to the gh-pages site'
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: read
+
+env:
+  LLAMA_EVAL_REPO: pwilkin/llama.cpp
+  LLAMA_EVAL_SHA: 92e51b4424dd31ad3bcbc21867440e67318fde70
+  PYTHONUNBUFFERED: "1"
 
 jobs:
   probe:
@@ -22,19 +56,241 @@ jobs:
       - name: Describe the runner
         run: |
           set +e
-          echo "runner=${{ runner.name }}"; hostname; uname -a; cat /etc/os-release | head -4
-          echo "--- cpu/mem"; nproc; free -g
-          echo "--- disk"; df -h "$GITHUB_WORKSPACE" /tmp "$HOME" ${HF_HOME:+"$HF_HOME"}
-          echo "--- env"; env | grep -E '^(HF_|HUGGING|LEMONADE|XDG|PATH=|HOME=|RUNNER_TOOL|ROCM|HSA)' | sed -E 's/(TOKEN=).*/\1<set>/'
-          echo "--- tools"
-          for t in python3 python3.10 python3.12 python3.13 uv pip3 node npm docker bwrap unshare git gh jq curl rocminfo amd-smi; do printf '%-10s ' "$t"; command -v "$t" >/dev/null && { "$t" --version 2>&1 | head -1; } || echo missing; done
-          echo "--- sudo"; sudo -n true && echo "passwordless sudo ok" || echo "no passwordless sudo"
-          echo "--- unshare"; unshare --map-current-user --net true && echo "unshare user+net ok" || echo "unshare failed"
-          echo "--- gpu"; ls -l /dev/kfd /dev/dri 2>&1 | head; rocminfo 2>/dev/null | grep -m3 -E 'gfx|Marketing'
-          echo "--- docker"; docker info --format '{{.ServerVersion}} {{.Driver}} {{.DockerRootDir}}' 2>&1; docker images --format '{{.Repository}}:{{.Tag}} {{.Size}}' 2>&1 | head -30
-          echo "--- HF cache"; [ -n "$HF_HOME" ] && ls "$HF_HOME" "$HF_HOME/hub" 2>&1 | head -60
-          echo "--- lemonade"; command -v lemonade lemond; ls ~/.cache/lemonade 2>&1 | head; ls ~/.local/share/lemonade-server 2>&1 | head
-          echo "--- apt sources"; grep -rh '^deb ' /etc/apt/sources.list /etc/apt/sources.list.d/ 2>/dev/null | head; ls /etc/apt/sources.list.d/
-          echo "--- network"; curl -sS -o /dev/null -w 'hf %{http_code}\n' https://huggingface.co/api/datasets/ilintar/SACB; curl -sS -o /dev/null -w 'pypi %{http_code}\n' https://pypi.org/simple/ruff/
-          echo "--- limits"; ulimit -a | head -20
+          echo "runner=${{ runner.name }}"; hostname; uname -a
+          nproc; free -g; df -h "$GITHUB_WORKSPACE" ${HF_HOME:+"$HF_HOME"}
+          for t in python3 node npm docker bwrap; do printf '%-8s ' "$t"; command -v "$t" >/dev/null && { "$t" --version 2>&1 | head -1; } || echo missing; done
+          bwrap --ro-bind / / --tmpfs /tmp --unshare-net true && echo "bwrap ok" || echo "bwrap failed"
+          ls "$HF_HOME/hub" 2>&1 | grep -E '^models--' | head -40
           exit 0
+
+  plan:
+    name: Plan the matrix
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      unsupported: ${{ steps.plan.outputs.unsupported }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: plan
+        run: |
+          python3 tools/model_bench/plan_matrix.py \
+            --models "${{ inputs.models }}" \
+            --engines "${{ inputs.engines }}" \
+            --include-experimental "${{ inputs.include_experimental }}"
+
+  build-deb:
+    name: Build Lemonade .deb
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: read
+    outputs:
+      version: ${{ steps.get_version.outputs.version }}
+    container:
+      image: ghcr.io/lemonade-sdk/lemonade/build-environment:ubuntu24.04
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          clean: true
+          fetch-depth: 0
+
+      - name: Configure git safe directory
+        run: git config --global --add safe.directory $(pwd)
+
+      - name: Prepare Debian build
+        id: get_version
+        uses: ./.github/actions/prepare-debian-build
+        with:
+          release: '24.04'
+          codename: 'noble'
+
+      - name: Build Debian package
+        id: build_deb
+        uses: ./.github/actions/build-debian-package
+        with:
+          package-type: binary
+          deb-version: ${{ steps.get_version.outputs.version }}
+
+      - name: Bundle the PPA-only runtime packages
+        shell: bash
+        env:
+          OUTPUT_DIR: ${{ steps.build_deb.outputs.output-dir }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          ppa_debs=(/opt/lemonade-ppa-debs/*.deb)
+          if [ "${#ppa_debs[@]}" -eq 0 ]; then
+            exit 0
+          fi
+          mkdir -p "$OUTPUT_DIR/ppa-debs"
+          cp "${ppa_debs[@]}" "$OUTPUT_DIR/ppa-debs/"
+
+      - name: Upload .deb package
+        uses: actions/upload-artifact@v7
+        with:
+          name: lemonade-deb
+          path: |
+            ${{ steps.build_deb.outputs.output-dir }}/*.deb
+            ${{ steps.build_deb.outputs.output-dir }}/ppa-debs/*.deb
+          retention-days: 7
+
+  bench:
+    name: ${{ matrix.name }}
+    needs: [plan, build-deb]
+    runs-on: [self-hosted, Linux, devlab-dispatch, strix-halo]
+    timeout-minutes: 2880
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    env:
+      LEMONADE_CI_MODE: "True"
+      PYTHONIOENCODING: utf-8
+      LEMONADE_VERSION: ${{ needs.build-deb.outputs.version }}
+      RESULT_DIR: ${{ github.workspace }}/bench-out/${{ matrix.model }}__${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Fetch llama-eval
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ env.LLAMA_EVAL_REPO }}
+          ref: ${{ env.LLAMA_EVAL_SHA }}
+          path: llama-eval-src
+          sparse-checkout: examples/llama-eval
+          persist-credentials: false
+
+      - name: Install Lemonade (.deb)
+        uses: ./.github/actions/install-lemonade-deb
+        with:
+          version: ${{ env.LEMONADE_VERSION }}
+          port: auto
+
+      - name: Setup Python and virtual environment
+        uses: ./.github/actions/setup-venv
+        with:
+          venv-name: '.bench-venv'
+          python-version: '3.12'
+          requirements-file: 'tools/model_bench/requirements.txt'
+
+      - name: Install the engine
+        run: |
+          set -e
+          lemonade config set backend_startup_timeout_seconds=900
+          lemonade backends install ${{ matrix.install }}
+          lemonade backends
+
+      - name: Run the benchmark
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HLE_HF_ENDPOINT: https://huggingface.co
+        run: |
+          mkdir -p "$RESULT_DIR"
+          .bench-venv/bin/python tools/model_bench/run_bench.py \
+            --model-key "${{ matrix.model }}" \
+            --engine "${{ matrix.engine }}" \
+            --profile "${{ inputs.profile }}" \
+            --suites "${{ inputs.suites }}" \
+            --llama-eval llama-eval-src/examples/llama-eval \
+            --out "$RESULT_DIR"
+
+      - name: Capture and upload server logs
+        if: always()
+        uses: ./.github/actions/capture-server-logs
+        with:
+          artifact-name: server-logs-${{ matrix.model }}__${{ matrix.engine }}
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: bench-${{ matrix.model }}__${{ matrix.engine }}
+          path: ${{ env.RESULT_DIR }}
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Cleanup
+        if: always()
+        uses: ./.github/actions/cleanup-processes-linux
+
+      - name: Report disk usage
+        if: always()
+        continue-on-error: true
+        run: |
+          df -h "$GITHUB_WORKSPACE" ${HF_HOME:+"$HF_HOME"} || true
+          timeout 60 docker system df || true
+
+  publish:
+    name: Publish results to GitHub Pages
+    needs: [plan, bench]
+    if: always() && github.event_name == 'workflow_dispatch' && inputs.publish && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    concurrency:
+      group: model-benchmark-pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: src
+
+      - name: Download results
+        uses: actions/download-artifact@v7
+        with:
+          pattern: bench-*
+          path: results
+
+      - name: Check out the gh-pages branch
+        run: |
+          set -e
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          if git ls-remote --exit-code "$url" refs/heads/gh-pages >/dev/null; then
+            git clone --depth 1 --branch gh-pages "$url" site
+          else
+            mkdir site && cd site && git init -q -b gh-pages && git remote add origin "$url"
+          fi
+
+      - name: Merge results into the site
+        env:
+          MATRIX_PLAN: ${{ needs.plan.outputs.matrix }}
+        run: |
+          python3 src/tools/model_bench/publish.py \
+            --results results \
+            --site site \
+            --site-src src/tools/model_bench/site \
+            --matrix src/tools/model_bench/matrix.json \
+            --run-id "${{ github.run_id }}" \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --profile "${{ inputs.profile }}"
+
+      - name: Push the site
+        run: |
+          set -e
+          cd site
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing to publish"
+            exit 0
+          fi
+          git commit -q -m "Benchmark results from run ${{ github.run_id }}"
+          for i in 1 2 3; do
+            if git push origin HEAD:gh-pages; then exit 0; fi
+            git pull --rebase origin gh-pages || true
+          done
+          exit 1
+
+      - name: Summary
+        run: |
+          owner="${GITHUB_REPOSITORY%%/*}"
+          repo="${GITHUB_REPOSITORY#*/}"
+          echo "Results: https://${owner}.github.io/${repo}/" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,191 @@
+{
+  "defaults": {
+    "ctx_eval": 32768,
+    "ctx_agentic": 65536,
+    "parallel": 8,
+    "speed_extra": {"temperature": 0}
+  },
+  "profiles": {
+    "full": {
+      "speed_osl": 1024,
+      "speed_per_category": 2,
+      "sacb_cases": 0,
+      "humanevalplus_cases": 0,
+      "hle_cases": 400,
+      "budget_hours": {"speed": 1.5, "sacb": 10, "humanevalplus": 4, "hle": 14, "hle_judge": 2}
+    },
+    "smoke": {
+      "speed_osl": 256,
+      "speed_per_category": 1,
+      "sacb_cases": 4,
+      "humanevalplus_cases": 8,
+      "hle_cases": 8,
+      "budget_hours": {"speed": 0.5, "sacb": 1.5, "humanevalplus": 0.75, "hle": 1.5, "hle_judge": 0.5}
+    }
+  },
+  "judge": {
+    "model": "gpt-oss-20b-mxfp4-GGUF",
+    "load": {"llamacpp_backend": "vulkan", "ctx_size": 32768, "parallel_requests": 8},
+    "extra": {"temperature": 0, "reasoning_effort": "low"},
+    "max_tokens": 4096
+  },
+  "engines": {
+    "llamacpp-vulkan": {
+      "label": "llama.cpp (Vulkan)",
+      "recipe": "llamacpp",
+      "backend": "vulkan",
+      "install": "llamacpp:vulkan",
+      "load": {"llamacpp_backend": "vulkan"}
+    },
+    "llamacpp-rocm": {
+      "label": "llama.cpp (ROCm)",
+      "recipe": "llamacpp",
+      "backend": "rocm",
+      "install": "llamacpp:rocm",
+      "load": {"llamacpp_backend": "rocm"}
+    },
+    "halobox": {
+      "label": "halo-box",
+      "recipe": "llamacpp",
+      "backend": "halobox",
+      "install": "llamacpp:halobox",
+      "load": {"llamacpp_backend": "halobox"}
+    },
+    "nathanw": {
+      "label": "llama.cpp (kyuz0 toolbox)",
+      "recipe": "llamacpp",
+      "backend": "nathanw",
+      "install": "llamacpp:nathanw",
+      "load": {"llamacpp_backend": "nathanw"}
+    },
+    "gufo": {
+      "label": "Gufo",
+      "recipe": "gufo",
+      "backend": "rocm",
+      "install": "gufo:rocm"
+    },
+    "halogen": {
+      "label": "Halogen",
+      "recipe": "halogen",
+      "backend": "rocm",
+      "install": "halogen:rocm",
+      "parallel": "none",
+      "eval_concurrency": 1
+    },
+    "loom": {
+      "label": "Loom (HRX)",
+      "recipe": "loom",
+      "backend": "hrx",
+      "install": "loom:hrx",
+      "ctx": "fixed",
+      "load": {"loom_backend": "hrx"}
+    },
+    "strata": {
+      "label": "Strata",
+      "recipe": "strata",
+      "backend": "rocm",
+      "install": "strata:rocm",
+      "parallel": "strata_parallel"
+    },
+    "rocmfpx": {
+      "label": "ROCm FPX",
+      "recipe": "rocmfpx",
+      "backend": "rocm",
+      "install": "rocmfpx:rocm",
+      "parallel": "args",
+      "args_key": "rocmfpx_args",
+      "args": "-np {n}"
+    },
+    "llamacpp-hrx": {
+      "label": "llama.cpp (HRX)",
+      "recipe": "llamacpp-hrx",
+      "backend": "hrx",
+      "install": "llamacpp-hrx:hrx",
+      "parallel": "args",
+      "args_key": "hrx_args",
+      "args": "-np {n}"
+    }
+  },
+  "models": {
+    "qwen4-35b-a3b": {
+      "label": "Qwen4-35B-A3B",
+      "family": "Qwen4 MoE",
+      "sampling": {"temperature": 1.0, "top_p": 0.95, "top_k": 20},
+      "variants": {
+        "llamacpp-vulkan": {"model": "Qwen4-35B-A3B-GGUF", "quant": "UD-Q4_K_XL (GGUF)"},
+        "llamacpp-rocm": {"model": "Qwen4-35B-A3B-GGUF", "quant": "UD-Q4_K_XL (GGUF)"},
+        "halobox": {"model": "Qwen4-35B-A3B-GGUF", "quant": "UD-Q4_K_XL (GGUF)"},
+        "nathanw": {"model": "Qwen4-35B-A3B-GGUF", "quant": "UD-Q4_K_XL (GGUF)"},
+        "gufo": {"model": "Qwen4-35B-A3B-Gufo", "quant": "UD-Q4_K_XL (GGUF)"},
+        "halogen": {"model": "Qwen4-35B-A3B-Halogen", "quant": "HT4 (Halogen)"},
+        "loom": {"model": "Qwen4-35B-A3B-UD-Q4_K_XL-Loom", "quant": "UD-Q4_K_XL (Loom bundle)"},
+        "strata": {"unsupported": "Strata only serves the models in its own catalog (Qwen3.6-35B-A3B and Qwen3.8-Flash-Next variants); Lemonade refuses other checkpoints."},
+        "rocmfpx": {
+          "experimental": true,
+          "quant": "UD-Q4_K_XL (GGUF)",
+          "register": {
+            "name": "user.Qwen4-35B-A3B-ROCmFPX",
+            "recipe": "rocmfpx",
+            "checkpoints": {"main": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL"},
+            "labels": ["mtp"]
+          }
+        },
+        "llamacpp-hrx": {
+          "experimental": true,
+          "quant": "UD-Q4_K_XL (GGUF)",
+          "register": {
+            "name": "user.Qwen4-35B-A3B-HRX",
+            "recipe": "llamacpp-hrx",
+            "checkpoints": {"main": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL"},
+            "labels": ["mtp"]
+          }
+        }
+      }
+    },
+    "inkling-2-mini": {
+      "label": "Inkling-2-Mini",
+      "family": "Inkling 2",
+      "sampling": {"temperature": 1.0, "top_p": 1.0},
+      "variants": {
+        "llamacpp-vulkan": {"model": "Inkling-2-Mini-GGUF", "quant": "UD-Q4_K_XL (GGUF)"},
+        "llamacpp-rocm": {"model": "Inkling-2-Mini-GGUF", "quant": "UD-Q4_K_XL (GGUF)"},
+        "halobox": {"model": "Inkling-2-Mini-GGUF", "quant": "UD-Q4_K_XL (GGUF)"},
+        "nathanw": {"model": "Inkling-2-Mini-GGUF", "quant": "UD-Q4_K_XL (GGUF)"},
+        "gufo": {
+          "experimental": true,
+          "quant": "UD-Q4_K_XL (GGUF)",
+          "register": {
+            "name": "user.Inkling-2-Mini-Gufo",
+            "recipe": "gufo",
+            "checkpoints": {"main": "unsloth/Inkling-2-Mini-GGUF:Inkling-2-Mini-UD-Q4_K_XL.gguf"}
+          }
+        },
+        "halogen": {"unsupported": "No Halogen build of Inkling-2-Mini exists; Halogen loads only its own .hgn conversions."},
+        "loom": {"model": "Inkling-2-Mini-Loom", "quant": "UD-Q4_K_XL (Loom bundle)"},
+        "strata": {"unsupported": "Strata only serves the models in its own catalog (Qwen3.6-35B-A3B and Qwen3.8-Flash-Next variants); Lemonade refuses other checkpoints."},
+        "rocmfpx": {
+          "experimental": true,
+          "quant": "UD-Q4_K_XL (GGUF)",
+          "register": {
+            "name": "user.Inkling-2-Mini-ROCmFPX",
+            "recipe": "rocmfpx",
+            "checkpoints": {"main": "unsloth/Inkling-2-Mini-GGUF:Inkling-2-Mini-UD-Q4_K_XL.gguf"}
+          }
+        },
+        "llamacpp-hrx": {
+          "experimental": true,
+          "quant": "UD-Q4_K_XL (GGUF)",
+          "register": {
+            "name": "user.Inkling-2-Mini-HRX",
+            "recipe": "llamacpp-hrx",
+            "checkpoints": {"main": "unsloth/Inkling-2-Mini-GGUF:Inkling-2-Mini-UD-Q4_K_XL.gguf"}
+          }
+        }
+      }
+    }
+  },
+  "pilot": {
+    "models": ["qwen4-35b-a3b", "inkling-2-mini"],
+    "engines": ["llamacpp-vulkan", "llamacpp-rocm", "halobox", "nathanw", "gufo", "halogen", "loom", "strata", "rocmfpx", "llamacpp-hrx"]
+  }
+}
