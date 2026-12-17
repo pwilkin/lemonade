@@ -1,0 +1,434 @@
+{
+ "schema": 1,
+ "profile": "full",
+ "started_at": "2026-12-17T17:33:53+00:00",
+ "run": {
+  "id": "50108387862",
+  "attempt": "1",
+  "url": "https://github.com/pwilkin/lemonade/actions/runs/50108387862",
+  "sha": "af7726a886a41beb8f33da4d4c6e2fe122d1b82f",
+  "ref": "ci/model-benchmark",
+  "runner": "ephemeral-devlab-x2-la03-s03-d06-154498825647"
+ },
+ "engine": {
+  "id": "gufo",
+  "label": "Gufo",
+  "recipe": "gufo",
+  "backend": "rocm",
+  "version": "0.42.0@da68a18fa6e9"
+ },
+ "model": {
+  "key": "qwen4-35b-a3b",
+  "label": "Qwen4-35B-A3B",
+  "family": "Qwen4 MoE",
+  "lemonade_model": "Qwen4-35B-A3B-Gufo",
+  "quant": "UD-Q4_K_XL (GGUF)",
+  "experimental": false
+ },
+ "config": {
+  "ctx_eval": 32768,
+  "ctx_agentic": 65536,
+  "parallel_requested": 8,
+  "sampling": {
+   "temperature": 1.0,
+   "top_p": 0.95,
+   "top_k": 20
+  },
+  "speed_sampling": {
+   "temperature": 0
+  },
+  "speculative": true
+ },
+ "status": {
+  "speed": "ok",
+  "sacb": "ok",
+  "humanevalplus": "ok",
+  "hle": "ok"
+ },
+ "phases": {
+  "load_agentic": {
+   "slots": 8,
+   "reported": {
+    "context_tokens": 65536,
+    "kv": "per_request",
+    "requests": 8,
+    "verified": true
+   },
+   "context_tokens": 65536,
+   "recipe_options": {
+    "ctx_size": 65536,
+    "gufo_args": "",
+    "parallel_requests": 8
+   },
+   "launch_command": [
+    "docker",
+    "run",
+    "--rm",
+    "--init",
+    "--name",
+    "lemonade-36673-gufo-rocm-Qwen4-35B-A3B-Gufo",
+    "--label",
+    "ai.lemonade",
+    "--label",
+    "ai.lemonade.recipe=gufo",
+    "--label",
+    "ai.lemonade.backend=rocm",
+    "--label",
+    "ai.lemonade.model=Qwen4-35B-A3B-Gufo",
+    "--label",
+    "ai.lemonade.port=8001",
+    "--cap-drop=all",
+    "--security-opt=no-new-privileges",
+    "--pull=never",
+    "--network=lemonade-36673-gufo-rocm-Qwen4-35B-A3B-Gufo",
+    "--device",
+    "/dev/dri",
+    "--device",
+    "/dev/kfd",
+    "--group-add",
+    "44",
+    "--group-add",
+    "992",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf:/mnt/models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf:ro,z",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf:/mnt/models/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf:ro,z",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/3260a77d6f04ad2a5b227b1915b6a1d148140fad/mmproj-BF16.gguf:/mnt/models/mmproj-BF16.gguf:ro,z",
+    "--env",
+    "HOME=/tmp",
+    "--env",
+    "HIP_VISIBLE_DEVICES=0",
+    "ghcr.io/gufo-org/toolboxes/gufo-runtime@sha256:da68a18fa6e9253d8ca1f1543c1a64fbcb3163004b234aff6e08d902399368cc",
+    "gufo",
+    "serve",
+    "llm",
+    "--model",
+    "/mnt/models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+    "--served-model-name",
+    "Qwen4-35B-A3B-Gufo",
+    "--context",
+    "65536",
+    "--host",
+    "0.0.0.0",
+    "--port",
+    "8001",
+    "--mmproj",
+    "/mnt/models/mmproj-BF16.gguf",
+    "--speculative",
+    "mtp",
+    "--sessions",
+    "8"
+   ],
+   "mtp": true,
+   "checkpoint": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL",
+   "load_seconds": 7.1,
+   "options": {
+    "ctx_size": 65536,
+    "parallel_requests": 8
+   }
+  },
+  "speed": {
+   "returncode": 0,
+   "seconds": 214.6,
+   "budget_exhausted": false
+  },
+  "sacb": {
+   "returncode": 0,
+   "seconds": 1401.5,
+   "budget_exhausted": false
+  },
+  "load_eval": {
+   "slots": 8,
+   "reported": {
+    "context_tokens": 32768,
+    "kv": "per_request",
+    "requests": 8,
+    "verified": true
+   },
+   "context_tokens": 32768,
+   "recipe_options": {
+    "ctx_size": 32768,
+    "gufo_args": "",
+    "parallel_requests": 8
+   },
+   "launch_command": [
+    "docker",
+    "run",
+    "--rm",
+    "--init",
+    "--name",
+    "lemonade-36673-gufo-rocm-Qwen4-35B-A3B-Gufo",
+    "--label",
+    "ai.lemonade",
+    "--label",
+    "ai.lemonade.recipe=gufo",
+    "--label",
+    "ai.lemonade.backend=rocm",
+    "--label",
+    "ai.lemonade.model=Qwen4-35B-A3B-Gufo",
+    "--label",
+    "ai.lemonade.port=8001",
+    "--cap-drop=all",
+    "--security-opt=no-new-privileges",
+    "--pull=never",
+    "--network=lemonade-36673-gufo-rocm-Qwen4-35B-A3B-Gufo",
+    "--device",
+    "/dev/dri",
+    "--device",
+    "/dev/kfd",
+    "--group-add",
+    "44",
+    "--group-add",
+    "992",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf:/mnt/models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf:ro,z",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf:/mnt/models/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf:ro,z",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/3260a77d6f04ad2a5b227b1915b6a1d148140fad/mmproj-BF16.gguf:/mnt/models/mmproj-BF16.gguf:ro,z",
+    "--env",
+    "HOME=/tmp",
+    "--env",
+    "HIP_VISIBLE_DEVICES=0",
+    "ghcr.io/gufo-org/toolboxes/gufo-runtime@sha256:da68a18fa6e9253d8ca1f1543c1a64fbcb3163004b234aff6e08d902399368cc",
+    "gufo",
+    "serve",
+    "llm",
+    "--model",
+    "/mnt/models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+    "--served-model-name",
+    "Qwen4-35B-A3B-Gufo",
+    "--context",
+    "32768",
+    "--host",
+    "0.0.0.0",
+    "--port",
+    "8001",
+    "--mmproj",
+    "/mnt/models/mmproj-BF16.gguf",
+    "--speculative",
+    "mtp",
+    "--sessions",
+    "8"
+   ],
+   "mtp": true,
+   "checkpoint": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL",
+   "load_seconds": 7.3,
+   "options": {
+    "ctx_size": 32768,
+    "parallel_requests": 8
+   }
+  },
+  "humanevalplus": {
+   "returncode": 0,
+   "seconds": 500.7,
+   "budget_exhausted": false
+  },
+  "hle_generate": {
+   "returncode": 0,
+   "seconds": 9504.8,
+   "budget_exhausted": false
+  },
+  "hle_judge": {
+   "returncode": 0,
+   "seconds": 2407.5,
+   "budget_exhausted": false
+  }
+ },
+ "lemonade_version": "2026.53.0~1979.5841e264",
+ "hardware": {
+  "processor": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+  "memory": "124.94 GB",
+  "os": "Linux-7.0.0-43-generic (Ubuntu 24.04)"
+ },
+ "finished_at": "2026-12-17T21:40:45+00:00",
+ "speed": {
+  "d0": {
+   "samples": 4,
+   "ok": 4,
+   "prompt_tokens": 1098.0,
+   "completion_tokens": 1024.0,
+   "ttft_s": 0.43062570900656283,
+   "prefill_tps": 2584.7439265587795,
+   "prefill_source": "backend",
+   "prefill_tps_client": 2552.797028162924,
+   "decode_tps": 97.82390002816922,
+   "decode_source": "backend",
+   "decode_tps_client": 97.70192811464244,
+   "draft_accept_rate": 0.6357508762469668
+  },
+  "d32k": {
+   "samples": 4,
+   "ok": 4,
+   "prompt_tokens": 33813.0,
+   "completion_tokens": 1024.0,
+   "ttft_s": 11.560226826928556,
+   "prefill_tps": 2937.5863602560485,
+   "prefill_source": "backend",
+   "prefill_tps_client": 2925.716487569366,
+   "decode_tps": 110.76669473956,
+   "decode_source": "backend",
+   "decode_tps_client": 110.55916685545874,
+   "draft_accept_rate": 0.6698421339139902
+  },
+  "concurrent": {
+   "concurrency": 8,
+   "requests": 16,
+   "ok": 16,
+   "wall_s": 83.21796779613942,
+   "output_tokens": 16384,
+   "aggregate_tps": 196.88055877711633,
+   "per_request_decode_tps": 27.94058550200116,
+   "errors": []
+  },
+  "osl": 1024
+ },
+ "sacb": {
+  "planned": 60,
+  "completed": 60,
+  "errors": 0,
+  "truncated": 0,
+  "sampling": {
+   "temperature": 1.0,
+   "top_k": 20,
+   "top_p": 0.95
+  },
+  "score": 0.65,
+  "ci95": 0.12068996091915295,
+  "partial_mean": 0.8690748322598167,
+  "mean_turns": 9.366666666666667,
+  "mean_tool_calls": 16.133333333333333,
+  "mean_peak_context": 12127.516666666666,
+  "mean_completion_tokens": 3422.9166666666665,
+  "bad_tool_json": 0,
+  "regressions": 12,
+  "stop_reasons": {
+   "finished": 60
+  },
+  "by_lang": {
+   "python": {
+    "n": 31,
+    "resolved": 0.6451612903225806
+   },
+   "typescript": {
+    "n": 29,
+    "resolved": 0.6551724137931034
+   }
+  },
+  "by_category": {
+   "logic": {
+    "n": 60,
+    "resolved": 0.65
+   }
+  },
+  "context_limit": 61440
+ },
+ "humanevalplus": {
+  "planned": 164,
+  "completed": 164,
+  "errors": 0,
+  "truncated": 0,
+  "sampling": {
+   "temperature": 1.0,
+   "top_k": 20,
+   "top_p": 0.95
+  },
+  "score": 0.9207317073170732,
+  "ci95": 0.041347613601448265,
+  "mean_completion_tokens": 559.109756097561
+ },
+ "judge": {
+  "label": "Ternary-Bonsai-2.5-27B PTQ1_0",
+  "kind": "llama-server",
+  "repo": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+  "file": "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+  "server_args": [
+   "-ngl",
+   "99",
+   "-fa",
+   "on",
+   "-c",
+   "262144",
+   "-np",
+   "8",
+   "--jinja"
+  ],
+  "build": "ggml-org/llama.cpp@2067fd224 (PR #29676 head), HIP gfx1151",
+  "version": "version: 1.1.1-dev (build 1, commit 2067fd2)\nbuilt with GNU 13.3.0 for Linux x86_64"
+ },
+ "hle": {
+  "n": 100,
+  "judged": 100,
+  "accuracy": 0.17,
+  "ci95": 0.07362402868629235,
+  "calibration_error": null,
+  "empty_responses": 36,
+  "length_truncated": 36,
+  "unparsed_judgements": 0,
+  "mean_completion_tokens": 17066.25,
+  "by_category": {
+   "Biology/Medicine": {
+    "n": 10,
+    "accuracy": 0.4
+   },
+   "Chemistry": {
+    "n": 5,
+    "accuracy": 0.0
+   },
+   "Computer Science/AI": {
+    "n": 11,
+    "accuracy": 0.2727272727272727
+   },
+   "Engineering": {
+    "n": 3,
+    "accuracy": 0.0
+   },
+   "Humanities/Social Science": {
+    "n": 9,
+    "accuracy": 0.1111111111111111
+   },
+   "Math": {
+    "n": 45,
+    "accuracy": 0.15555555555555556
+   },
+   "Other": {
+    "n": 8,
+    "accuracy": 0.0
+   },
+   "Physics": {
+    "n": 9,
+    "accuracy": 0.2222222222222222
+   }
+  },
+  "by_answer_type": {
+   "exactMatch": {
+    "n": 76,
+    "accuracy": 0.15789473684210525
+   },
+   "multipleChoice": {
+    "n": 24,
+    "accuracy": 0.20833333333333334
+   }
+  },
+  "judge_model": "Ternary-Bonsai-2.5-27B PTQ1_0",
+  "meta": {
+   "dataset": "cais/hle",
+   "revision": "5a81a4c7271a2a2a312b9a690f0c2fde837e4c29",
+   "sample": "hle-text-100-s1234",
+   "sample_size": 100,
+   "sample_sha256": "efcece77846cfb9729011da37270215ff0286c6b2365c5c6e3d0c91f60c8cb1c",
+   "text_only": true,
+   "n_cases": 100,
+   "model": "Qwen4-35B-A3B-Gufo",
+   "sampling": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 20
+   },
+   "max_tokens": null
+  },
+  "sample": "hle-text-100-s1234",
+  "sample_sha256": "efcece77846cfb9729011da37270215ff0286c6b2365c5c6e3d0c91f60c8cb1c"
+ }
+}
