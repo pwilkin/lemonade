@@ -7,7 +7,7 @@ const SPEED_METRICS = [
   { key: "pp_d32k", title: "Prefill, depth 32k", unit: "tokens/s, ~32k-token prompt", get: (r) => r.speed?.d32k?.prefill_tps, digits: 0 },
   { key: "tg_d0", title: "Decode, depth 0", unit: "tokens/s, one request", get: (r) => r.speed?.d0?.decode_tps, digits: 1 },
   { key: "tg_d32k", title: "Decode, depth 32k", unit: "tokens/s, one request after a 32k prompt", get: (r) => r.speed?.d32k?.decode_tps, digits: 1 },
-  { key: "tg_all", title: "Decode, all slots", unit: "tokens/s summed over concurrent requests", get: (r) => r.speed?.concurrent?.aggregate_tps, digits: 1, note: (r) => r.speed?.concurrent ? `${r.speed.concurrent.concurrency} at once` : "" },
+  { key: "tg_all", title: "Decode, all slots", unit: "tokens/s summed over concurrent requests", get: (r) => r.speed?.concurrent?.aggregate_tps, digits: 1, note: (r) => r.speed?.concurrent ? `${r.speed.concurrent.concurrency} at once` : "", missing: () => "one slot only" },
 ];
 
 const QUALITY_METRICS = [
@@ -90,9 +90,14 @@ function suiteStatus(s) {
   return "failed";
 }
 
+function isUnsupported(r) {
+  return state.data.unsupported.some((u) => u.model === r.model.key && u.engine === r.engine.id);
+}
+
 function selectedResults() {
   const rs = state.data.results.filter(
     (r) =>
+      !isUnsupported(r) &&
       (r.profile || "full") === state.profile &&
       state.models.has(r.model.key) &&
       state.engines.has(r.engine.id) &&
@@ -202,7 +207,8 @@ function barChart(metric, rows, maxFixed) {
       body.push(g);
     } else {
       const st = metric.suite ? it.r.status?.[metric.suite] : it.r.status?.speed;
-      const t = svgEl("text", { x: labelW + 4, y: cy + 4, class: "muted" }, shortStatus(st));
+      const label = suiteStatus(st) === "ok" ? (metric.missing ? metric.missing(it.r) : "not measured") : shortStatus(st);
+      const t = svgEl("text", { x: labelW + 4, y: cy + 4, class: "muted" }, label);
       t.append(svgEl("title", {}, statusText(st)));
       body.push(t);
     }
@@ -455,7 +461,7 @@ function renderTiles(rows) {
     tile("Pairs shown", rows.length, `${done} complete`),
     tile("Workflow runs", runs, "all profiles"),
     tile("Last result", last ? last.slice(0, 10) : "—", last ? last.slice(11, 16) + " UTC" : ""),
-    tile("HLE judge", state.data.judge || "—", "fixed for every row"),
+    tile("HLE judge", state.data.judge || "—", "current judge; each row records the one it used"),
   );
 }
 
