@@ -13,7 +13,7 @@ const SPEED_METRICS = [
 const QUALITY_METRICS = [
   { key: "sacb", title: "SACB resolved", unit: "% of tasks, agentic bug fixing, 64k context", get: (r) => pct(r.sacb?.score), ci: (r) => pct(r.sacb?.ci95), digits: 1, n: (r) => r.sacb?.completed, suite: "sacb" },
   { key: "hep", title: "HumanEval+ pass@1", unit: "% of 164 problems", get: (r) => pct(r.humanevalplus?.score), ci: (r) => pct(r.humanevalplus?.ci95), digits: 1, n: (r) => r.humanevalplus?.completed, suite: "humanevalplus" },
-  { key: "hle", title: "Humanity's Last Exam", unit: "% correct, text-only sample", get: (r) => pct(r.hle?.accuracy), ci: (r) => pct(r.hle?.ci95), digits: 1, n: (r) => r.hle?.judged, suite: "hle" },
+  { key: "hle", title: "Humanity's Last Exam", unit: "% correct on the fixed text-only sample", get: (r) => pct(r.hle?.accuracy), ci: (r) => pct(r.hle?.ci95), digits: 1, n: (r) => r.hle?.judged, suite: "hle" },
 ];
 
 const state = {
@@ -450,6 +450,7 @@ function details(r) {
       ["Ran out of context", x.length_truncated],
       ["Empty answers", x.empty_responses],
       ["Mean completion", x.mean_completion_tokens != null ? `${fmt(x.mean_completion_tokens, 0)} tokens` : null],
+      ["Sample", x.sample ? `${x.sample} (sha256 ${String(x.sample_sha256 || "").slice(0, 12)}), first ${x.n}` : "earlier seeded draw, not the fixed sample"],
       ["Judge", x.judge_model],
       ["Status", r.status?.hle],
     ])));
@@ -549,6 +550,18 @@ async function main() {
   document.getElementById("subtitle").textContent =
     `Speed and quality of local LLM engines through Lemonade on AMD Strix Halo · up to ${d.parallel ?? 8} slots · ${Math.round((d.ctx_eval ?? 32768) / 1024)}k context for HumanEval+ and HLE, ${Math.round((d.ctx_agentic ?? 65536) / 1024)}k for SACB and speed.`;
   document.getElementById("footer").textContent = `Data generated ${state.data.generated_at}. ${state.data.results.length} results on file.`;
+  const hs = state.data.hle_sample;
+  if (hs) {
+    const quality = QUALITY_METRICS.find((m) => m.key === "hle");
+    quality.unit = `% correct on ${hs.name} (${hs.full_cases} questions; smoke runs use the first ${hs.smoke_cases})`;
+    const li = document.getElementById("hle-method");
+    li.replaceChildren(
+      el("b", {}, "HLE"),
+      `: the fixed sample ${hs.name}: ${hs.size} text-only questions of ${hs.dataset} at revision ${String(hs.revision).slice(0, 12)}, drawn by category with seed ${hs.seed}. Every run uses the same questions in the same order (smoke runs take the first ${hs.smoke_cases}). `,
+      el("a", { href: "data/hle_sample.json" }, "Question IDs"),
+      ` (sha256 ${String(hs.sha256).slice(0, 12)}). Official prompts and judge template.`
+    );
+  }
   setupFilters();
   render();
 }
