@@ -13,12 +13,12 @@
       "speed_per_category": 2,
       "sacb_cases": 0,
       "humanevalplus_cases": 0,
-      "hle_cases": 400,
+      "hle_cases": 200,
       "budget_hours": {
         "speed": 1.5,
         "sacb": 10,
         "humanevalplus": 4,
-        "hle": 14,
+        "hle": 12,
         "hle_judge": 2
       }
     },

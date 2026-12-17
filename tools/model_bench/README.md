@@ -32,7 +32,7 @@ HLE needs a repository secret `HF_TOKEN` with access to the gated `cais/hle` dat
    - **SACB**: llama-eval's agentic suite (`ilintar/SACB`, 60 tasks), one task per slot, with the episode abandoned 4k tokens before the context limit.
 4. Reloads with a 32k context and runs:
    - **HumanEval+**: llama-eval's HumanEval grader on `evalplus/humanevalplus`, pass@1. The published HumanEval/32 test calls `_poly(*candidate(*inp), inp)`, which fails every solution; it is replaced with a residual check scaled to the polynomial's terms, under which all 886 of EvalPlus's expected outputs pass.
-   - **HLE**: a category-stratified sample (seed 1234) of the 2,158 text-only questions, with the official system prompts. The model under test is then unloaded and `gpt-oss-20b-mxfp4-GGUF` on llama.cpp Vulkan grades every answer with the official judge template, so every row shares one judge. Accuracy, its 95% interval and the RMS calibration error are reported.
+   - **HLE**: a category-stratified sample (seed 1234, 200 questions in the full profile) of the 2,158 text-only questions, with the official system prompts. The model under test is then unloaded and `gpt-oss-20b-mxfp4-GGUF` on llama.cpp Vulkan grades every answer with the official judge template, so every row shares one judge. Accuracy, its 95% interval and the RMS calibration error are reported.
 5. Every phase has a time budget (`profiles` in `matrix.json`). A phase that runs out stops, keeps what it finished and is marked `partial`.
 6. Uploads `bench-results` (result.json, per-case states, SACB transcripts) and the server log, then merges `result.json` into `gh-pages`.
 
