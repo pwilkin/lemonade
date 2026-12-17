@@ -79,6 +79,10 @@ function engineLabel(id) {
   return state.data.engines.find((e) => e.id === id)?.label || id;
 }
 
+function coverage(r) {
+  return Object.values(r.status || {}).filter((v) => v && v !== "skipped").length;
+}
+
 function runOrder(r) {
   return [r.finished_at || "", Number(r.run?.id || 0)];
 }
@@ -108,7 +112,9 @@ function selectedResults() {
   for (const r of rs) {
     const k = `${r.model.key}__${r.engine.id}`;
     const cur = latest.get(k);
-    if (!cur || runOrder(r) > runOrder(cur)) latest.set(k, r);
+    if (!cur || coverage(r) > coverage(cur) || (coverage(r) === coverage(cur) && runOrder(r) > runOrder(cur))) {
+      latest.set(k, r);
+    }
   }
   return [...latest.values()];
 }
