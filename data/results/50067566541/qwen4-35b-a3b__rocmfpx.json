@@ -1,0 +1,55 @@
+{
+ "schema": 1,
+ "profile": "smoke",
+ "started_at": "2026-12-17T13:58:04+00:00",
+ "run": {
+  "id": "50067566541",
+  "attempt": "1",
+  "url": "https://github.com/pwilkin/lemonade/actions/runs/50067566541",
+  "sha": "fa76839d35eb11681d96a7919471db3d5b938c95",
+  "ref": "ci/model-benchmark",
+  "runner": "ephemeral-devlab-x2-la03-s03-d01-154354357017"
+ },
+ "engine": {
+  "id": "rocmfpx",
+  "label": "ROCm FPX",
+  "recipe": "rocmfpx",
+  "backend": "rocm",
+  "version": "rocm-10.0-rocmfpx@4df326e907a4"
+ },
+ "model": {
+  "key": "qwen4-35b-a3b",
+  "label": "Qwen4-35B-A3B",
+  "family": "Qwen4 MoE",
+  "lemonade_model": "user.Qwen4-35B-A3B-ROCmFPX",
+  "quant": "UD-Q4_K_XL (GGUF)",
+  "experimental": true
+ },
+ "config": {
+  "ctx_eval": 32768,
+  "ctx_agentic": 65536,
+  "parallel_requested": 8,
+  "sampling": {
+   "temperature": 1.0,
+   "top_p": 0.95,
+   "top_k": 20
+  },
+  "speed_sampling": {
+   "temperature": 0
+  }
+ },
+ "status": {
+  "speed": "load failed: POST load: HTTP 500: {\"error\":{\"code\":\"model_load_error\",\"message\":\"Failed to load model 'user.Qwen4-35B-A3B-ROCmFPX': llama-server failed to start\",\"param\":\"model\",\"requested_model\":\"user.Qwen4-35B-A3B-ROCmFPX\",\"type\":\"model_load_error\"}}",
+  "sacb": "load failed: POST load: HTTP 500: {\"error\":{\"code\":\"model_load_error\",\"message\":\"Failed to load model 'user.Qwen4-35B-A3B-ROCmFPX': llama-server failed to start\",\"param\":\"model\",\"requested_model\":\"user.Qwen4-35B-A3B-ROCmFPX\",\"type\":\"model_load_error\"}}",
+  "humanevalplus": "load failed: POST load: HTTP 500: {\"error\":{\"code\":\"model_load_error\",\"message\":\"Failed to load model 'user.Qwen4-35B-A3B-ROCmFPX': llama-server failed to start\",\"param\":\"model\",\"requested_model\":\"user.Qwen4-35B-A3B-ROCmFPX\",\"type\":\"model_load_error\"}}",
+  "hle": "load failed: POST load: HTTP 500: {\"error\":{\"code\":\"model_load_error\",\"message\":\"Failed to load model 'user.Qwen4-35B-A3B-ROCmFPX': llama-server failed to start\",\"param\":\"model\",\"requested_model\":\"user.Qwen4-35B-A3B-ROCmFPX\",\"type\":\"model_load_error\"}}"
+ },
+ "phases": {},
+ "lemonade_version": "2026.53.0~1974.61bf8ce9",
+ "hardware": {
+  "processor": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+  "memory": "124.94 GB",
+  "os": "Linux-7.0.0-43-generic (Ubuntu 24.04)"
+ },
+ "finished_at": "2026-12-17T14:07:48+00:00"
+}
