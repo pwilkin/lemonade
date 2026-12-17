@@ -689,8 +689,8 @@ def main() -> int:
                 str(state),
                 "--n-cases",
                 str(profile["hle_cases"]),
-                "--seed",
-                "1234",
+                "--sample",
+                str(HERE / matrix["hle_sample"]),
             ]
             cmd = [
                 py,

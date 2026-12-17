@@ -13,7 +13,7 @@
       "speed_per_category": 2,
       "sacb_cases": 0,
       "humanevalplus_cases": 0,
-      "hle_cases": 200,
+      "hle_cases": 100,
       "budget_hours": {
         "speed": 1.5,
         "sacb": 10,
@@ -37,6 +37,7 @@
       }
     }
   },
+  "hle_sample": "hle_sample.json",
   "judge": {
     "kind": "llama-server",
     "label": "Ternary-Bonsai-2.5-27B PTQ1_0",

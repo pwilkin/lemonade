@@ -136,6 +136,16 @@ def main() -> int:
         "unsupported": unsupported,
         "results": results,
     }
+    sample_src = args.matrix.parent / matrix["hle_sample"]
+    if sample_src.exists():
+        sample = json.loads(sample_src.read_text())
+        shutil.copy2(sample_src, args.site / "data" / "hle_sample.json")
+        index["hle_sample"] = {
+            k: sample[k]
+            for k in ("name", "dataset", "revision", "size", "sha256", "seed")
+        }
+        index["hle_sample"]["smoke_cases"] = matrix["profiles"]["smoke"]["hle_cases"]
+        index["hle_sample"]["full_cases"] = matrix["profiles"]["full"]["hle_cases"]
     (args.site / "data" / "index.json").write_text(json.dumps(index))
     for item in args.site_src.iterdir():
         if item.is_file():
