@@ -1,0 +1,54 @@
+{
+ "schema": 1,
+ "profile": "smoke",
+ "started_at": "2026-12-17T14:44:30+00:00",
+ "run": {
+  "id": "50071914409",
+  "attempt": "1",
+  "url": "https://github.com/pwilkin/lemonade/actions/runs/50071914409",
+  "sha": "5841e2648560e7daee403d5f66d7fa5df3edbdfa",
+  "ref": "ci/model-benchmark",
+  "runner": "ephemeral-devlab-x2-la03-s02-d03-154382735482"
+ },
+ "engine": {
+  "id": "nathanw",
+  "label": "llama.cpp (kyuz0 toolbox)",
+  "recipe": "llamacpp",
+  "backend": "nathanw",
+  "version": "vulkan-radv-performance@b1108a448e1e"
+ },
+ "model": {
+  "key": "inkling-2-mini",
+  "label": "Inkling-2-Mini",
+  "family": "Inkling 2",
+  "lemonade_model": "Inkling-2-Mini-GGUF",
+  "quant": "UD-Q4_K_XL (GGUF)",
+  "experimental": false
+ },
+ "config": {
+  "ctx_eval": 32768,
+  "ctx_agentic": 65536,
+  "parallel_requested": 8,
+  "sampling": {
+   "temperature": 1.0,
+   "top_p": 1.0
+  },
+  "speed_sampling": {
+   "temperature": 0
+  }
+ },
+ "status": {
+  "speed": "load failed: POST load: HTTP 500: {\"error\":{\"code\":\"model_load_error\",\"message\":\"Failed to load model 'Inkling-2-Mini-GGUF': llama-server failed to start\",\"param\":\"model\",\"requested_model\":\"Inkling-2-Mini-GGUF\",\"type\":\"model_load_error\"}}",
+  "sacb": "load failed: POST load: HTTP 500: {\"error\":{\"code\":\"model_load_error\",\"message\":\"Failed to load model 'Inkling-2-Mini-GGUF': llama-server failed to start\",\"param\":\"model\",\"requested_model\":\"Inkling-2-Mini-GGUF\",\"type\":\"model_load_error\"}}",
+  "humanevalplus": "load failed: POST load: HTTP 500: {\"error\":{\"code\":\"model_load_error\",\"message\":\"Failed to load model 'Inkling-2-Mini-GGUF': llama-server failed to start\",\"param\":\"model\",\"requested_model\":\"Inkling-2-Mini-GGUF\",\"type\":\"model_load_error\"}}",
+  "hle": "load failed: POST load: HTTP 500: {\"error\":{\"code\":\"model_load_error\",\"message\":\"Failed to load model 'Inkling-2-Mini-GGUF': llama-server failed to start\",\"param\":\"model\",\"requested_model\":\"Inkling-2-Mini-GGUF\",\"type\":\"model_load_error\"}}"
+ },
+ "phases": {},
+ "lemonade_version": "2026.53.0~1979.5841e264",
+ "hardware": {
+  "processor": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+  "memory": "124.94 GB",
+  "os": "Linux-7.0.0-43-generic (Ubuntu 24.04)"
+ },
+ "finished_at": "2026-12-17T14:47:26+00:00"
+}
