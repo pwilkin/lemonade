@@ -1,0 +1,259 @@
+{
+ "schema": 1,
+ "profile": "smoke",
+ "started_at": "2026-12-17T14:12:21+00:00",
+ "run": {
+  "id": "50067636524",
+  "attempt": "1",
+  "url": "https://github.com/pwilkin/lemonade/actions/runs/50067636524",
+  "sha": "fa76839d35eb11681d96a7919471db3d5b938c95",
+  "ref": "ci/model-benchmark",
+  "runner": "ephemeral-devlab-x2-la03-s03-d05-154354635012"
+ },
+ "engine": {
+  "id": "gufo",
+  "label": "Gufo",
+  "recipe": "gufo",
+  "backend": "rocm",
+  "version": "0.40.0@5879bce86eaf"
+ },
+ "model": {
+  "key": "inkling-2-mini",
+  "label": "Inkling-2-Mini",
+  "family": "Inkling 2",
+  "lemonade_model": "user.Inkling-2-Mini-Gufo",
+  "quant": "UD-Q4_K_XL (GGUF)",
+  "experimental": true
+ },
+ "config": {
+  "ctx_eval": 32768,
+  "ctx_agentic": 65536,
+  "parallel_requested": 8,
+  "sampling": {
+   "temperature": 1.0,
+   "top_p": 1.0
+  },
+  "speed_sampling": {
+   "temperature": 0
+  }
+ },
+ "status": {
+  "speed": "ok",
+  "sacb": "ok",
+  "humanevalplus": "ok",
+  "hle": "ok"
+ },
+ "phases": {
+  "load_agentic": {
+   "slots": 8,
+   "reported": null,
+   "context_tokens": null,
+   "recipe_options": null,
+   "launch_command": [],
+   "mtp": null,
+   "checkpoint": null,
+   "load_seconds": 5.6,
+   "options": {
+    "ctx_size": 65536,
+    "parallel_requests": 8
+   }
+  },
+  "speed": {
+   "returncode": 0,
+   "seconds": 88.5,
+   "budget_exhausted": false
+  },
+  "sacb": {
+   "returncode": 0,
+   "seconds": 854.4,
+   "budget_exhausted": false
+  },
+  "load_eval": {
+   "slots": 8,
+   "reported": null,
+   "context_tokens": null,
+   "recipe_options": null,
+   "launch_command": [],
+   "mtp": null,
+   "checkpoint": null,
+   "load_seconds": 5.4,
+   "options": {
+    "ctx_size": 32768,
+    "parallel_requests": 8
+   }
+  },
+  "humanevalplus": {
+   "returncode": 0,
+   "seconds": 106.6,
+   "budget_exhausted": false
+  },
+  "hle_generate": {
+   "returncode": 0,
+   "seconds": 2031.1,
+   "budget_exhausted": false
+  },
+  "hle_judge": {
+   "returncode": 0,
+   "seconds": 6.3,
+   "budget_exhausted": false
+  }
+ },
+ "lemonade_version": "2026.53.0~1974.61bf8ce9",
+ "hardware": {
+  "processor": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+  "memory": "124.94 GB",
+  "os": "Linux-7.0.0-43-generic (Ubuntu 24.04)"
+ },
+ "finished_at": "2026-12-17T15:08:40+00:00",
+ "speed": {
+  "d0": {
+   "samples": 2,
+   "ok": 2,
+   "prompt_tokens": 1233.0,
+   "completion_tokens": 256.0,
+   "ttft_s": 0.5449669566005468,
+   "prefill_tps": 2467.2280186937396,
+   "prefill_source": "backend",
+   "prefill_tps_client": 2258.5459584548034,
+   "decode_tps": 50.089023119300805,
+   "decode_source": "backend",
+   "decode_tps_client": 50.29005038477728
+  },
+  "d32k": {
+   "samples": 2,
+   "ok": 2,
+   "prompt_tokens": 39530.5,
+   "completion_tokens": 256.0,
+   "ttft_s": 18.811757755232975,
+   "prefill_tps": 2120.7357449825213,
+   "prefill_source": "backend",
+   "prefill_tps_client": 2107.9254600330755,
+   "decode_tps": 38.63266822994899,
+   "decode_source": "backend",
+   "decode_tps_client": 38.81376187802701
+  },
+  "concurrent": {
+   "concurrency": 8,
+   "requests": 16,
+   "ok": 16,
+   "wall_s": 23.50509907817468,
+   "output_tokens": 4096,
+   "aggregate_tps": 174.26006103515138,
+   "per_request_decode_tps": 22.02106457197145,
+   "errors": []
+  },
+  "osl": 256
+ },
+ "sacb": {
+  "planned": 4,
+  "completed": 4,
+  "errors": 0,
+  "truncated": 0,
+  "sampling": {
+   "temperature": 1.0,
+   "top_p": 1.0
+  },
+  "score": 0.25,
+  "ci95": 0.4243524478543749,
+  "partial_mean": 0.7217261904761905,
+  "mean_turns": 11.5,
+  "mean_tool_calls": 22.75,
+  "mean_peak_context": 23000.0,
+  "mean_completion_tokens": 9945.0,
+  "bad_tool_json": 0,
+  "regressions": 0,
+  "stop_reasons": {
+   "finished": 4
+  },
+  "by_lang": {
+   "python": {
+    "n": 2,
+    "resolved": 0.0
+   },
+   "typescript": {
+    "n": 2,
+    "resolved": 0.5
+   }
+  },
+  "by_category": {
+   "logic": {
+    "n": 4,
+    "resolved": 0.25
+   }
+  },
+  "context_limit": 61440
+ },
+ "humanevalplus": {
+  "planned": 8,
+  "completed": 8,
+  "errors": 0,
+  "truncated": 0,
+  "sampling": {
+   "temperature": 1.0,
+   "top_p": 1.0
+  },
+  "score": 1.0,
+  "ci95": 0.0,
+  "mean_completion_tokens": 1131.5
+ },
+ "hle": {
+  "n": 8,
+  "judged": 8,
+  "accuracy": 0.125,
+  "ci95": 0.2291765149399039,
+  "calibration_error": null,
+  "empty_responses": 4,
+  "length_truncated": 3,
+  "unparsed_judgements": 0,
+  "mean_completion_tokens": 21673.375,
+  "by_category": {
+   "Biology/Medicine": {
+    "n": 1,
+    "accuracy": 0.0
+   },
+   "Computer Science/AI": {
+    "n": 1,
+    "accuracy": 0.0
+   },
+   "Humanities/Social Science": {
+    "n": 1,
+    "accuracy": 0.0
+   },
+   "Math": {
+    "n": 3,
+    "accuracy": 0.3333333333333333
+   },
+   "Other": {
+    "n": 1,
+    "accuracy": 0.0
+   },
+   "Physics": {
+    "n": 1,
+    "accuracy": 0.0
+   }
+  },
+  "by_answer_type": {
+   "exactMatch": {
+    "n": 5,
+    "accuracy": 0.0
+   },
+   "multipleChoice": {
+    "n": 3,
+    "accuracy": 0.3333333333333333
+   }
+  },
+  "judge_model": "gpt-oss-20b-mxfp4-GGUF",
+  "meta": {
+   "dataset": "cais/hle",
+   "text_only": true,
+   "n_cases": 8,
+   "seed": 1234,
+   "model": "user.Inkling-2-Mini-Gufo",
+   "sampling": {
+    "temperature": 1.0,
+    "top_p": 1.0
+   },
+   "max_tokens": null
+  }
+ }
+}
