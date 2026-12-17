@@ -1,0 +1,54 @@
+{
+ "schema": 1,
+ "profile": "full",
+ "started_at": "2026-12-17T17:29:34+00:00",
+ "run": {
+  "id": "50108429441",
+  "attempt": "1",
+  "url": "https://github.com/pwilkin/lemonade/actions/runs/50108429441",
+  "sha": "af7726a886a41beb8f33da4d4c6e2fe122d1b82f",
+  "ref": "ci/model-benchmark",
+  "runner": "ephemeral-devlab-x2-la03-s01-d06-154498790095"
+ },
+ "engine": {
+  "id": "halobox",
+  "label": "halo-box",
+  "recipe": "llamacpp",
+  "backend": "halobox",
+  "version": "rocm-10.0-strix-llama@7d817feaa0fe"
+ },
+ "model": {
+  "key": "inkling-2-mini",
+  "label": "Inkling-2-Mini",
+  "family": "Inkling 2",
+  "lemonade_model": "Inkling-2-Mini-GGUF",
+  "quant": "UD-Q4_K_XL (GGUF)",
+  "experimental": false
+ },
+ "config": {
+  "ctx_eval": 32768,
+  "ctx_agentic": 65536,
+  "parallel_requested": 8,
+  "sampling": {
+   "temperature": 1.0,
+   "top_p": 1.0
+  },
+  "speed_sampling": {
+   "temperature": 0
+  }
+ },
+ "status": {
+  "speed": "load failed: POST load: HTTP 500: {\"error\":{\"code\":\"model_load_error\",\"message\":\"Failed to load model 'Inkling-2-Mini-GGUF': llama-server failed to start\",\"param\":\"model\",\"requested_model\":\"Inkling-2-Mini-GGUF\",\"type\":\"model_load_error\"}}",
+  "sacb": "load failed: POST load: HTTP 500: {\"error\":{\"code\":\"model_load_error\",\"message\":\"Failed to load model 'Inkling-2-Mini-GGUF': llama-server failed to start\",\"param\":\"model\",\"requested_model\":\"Inkling-2-Mini-GGUF\",\"type\":\"model_load_error\"}}",
+  "humanevalplus": "load failed: POST load: HTTP 500: {\"error\":{\"code\":\"model_load_error\",\"message\":\"Failed to load model 'Inkling-2-Mini-GGUF': llama-server failed to start\",\"param\":\"model\",\"requested_model\":\"Inkling-2-Mini-GGUF\",\"type\":\"model_load_error\"}}",
+  "hle": "load failed: POST load: HTTP 500: {\"error\":{\"code\":\"model_load_error\",\"message\":\"Failed to load model 'Inkling-2-Mini-GGUF': llama-server failed to start\",\"param\":\"model\",\"requested_model\":\"Inkling-2-Mini-GGUF\",\"type\":\"model_load_error\"}}"
+ },
+ "phases": {},
+ "lemonade_version": "2026.53.0~1979.5841e264",
+ "hardware": {
+  "processor": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+  "memory": "124.94 GB",
+  "os": "Linux-7.0.0-43-generic (Ubuntu 24.04)"
+ },
+ "finished_at": "2026-12-17T17:33:19+00:00"
+}
