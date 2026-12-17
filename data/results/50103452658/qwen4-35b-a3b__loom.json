@@ -1,0 +1,327 @@
+{
+ "schema": 1,
+ "profile": "full",
+ "started_at": "2026-12-17T16:45:25+00:00",
+ "run": {
+  "id": "50103452658",
+  "attempt": "1",
+  "url": "https://github.com/pwilkin/lemonade/actions/runs/50103452658",
+  "sha": "20604ecda72517310cf0186ee93392b9dcd7f670",
+  "ref": "ci/model-benchmark",
+  "runner": "ephemeral-devlab-x2-la03-s04-d06-154481106435"
+ },
+ "engine": {
+  "id": "loom",
+  "label": "Loom (HRX)",
+  "recipe": "loom",
+  "backend": "hrx",
+  "version": "v0.3.0"
+ },
+ "model": {
+  "key": "qwen4-35b-a3b",
+  "label": "Qwen4-35B-A3B",
+  "family": "Qwen4 MoE",
+  "lemonade_model": "Qwen4-35B-A3B-UD-Q4_K_XL-Loom",
+  "quant": "UD-Q4_K_XL (Loom bundle)",
+  "experimental": false
+ },
+ "config": {
+  "ctx_eval": 32768,
+  "ctx_agentic": 65536,
+  "parallel_requested": 8,
+  "sampling": {
+   "temperature": 1.0,
+   "top_p": 0.95,
+   "top_k": 20
+  },
+  "speed_sampling": {
+   "temperature": 0
+  },
+  "speculative": null,
+  "generation_cap": 30720
+ },
+ "status": {
+  "speed": "ok",
+  "sacb": "ok",
+  "humanevalplus": "ok",
+  "hle": "ok"
+ },
+ "phases": {
+  "load_agentic": {
+   "slots": 8,
+   "reported": {
+    "context_tokens": 1048576,
+    "kv": "shared",
+    "requests": 8,
+    "verified": false
+   },
+   "context_tokens": 1048576,
+   "recipe_options": {
+    "loom_args": "",
+    "loom_backend": "hrx",
+    "parallel_requests": 8
+   },
+   "launch_command": [
+    "./bin/loom/releases/v0.3.0/loom-serve",
+    "--model=/mnt/scratch/actions-runner-01/_work/_temp/lemonade-loom-8001-2976528239328484-0/deployment.json",
+    "--listen=127.0.0.1:8001",
+    "--device=amdgpu://?completion_spin_ns=4294967295",
+    "--pool_backing=elastic"
+   ],
+   "mtp": false,
+   "checkpoint": "loom-fun/Qwen4-35B-A3B-UD-Q4_K_XL-loom",
+   "load_seconds": 2.7,
+   "options": {
+    "loom_backend": "hrx",
+    "parallel_requests": 8
+   }
+  },
+  "speed": {
+   "returncode": 0,
+   "seconds": 178.6,
+   "budget_exhausted": false
+  },
+  "sacb": {
+   "returncode": 0,
+   "seconds": 1029.4,
+   "budget_exhausted": false
+  },
+  "load_eval": {
+   "slots": 8,
+   "reported": {
+    "context_tokens": 1048576,
+    "kv": "shared",
+    "requests": 8,
+    "verified": false
+   },
+   "context_tokens": 1048576,
+   "recipe_options": {
+    "loom_args": "",
+    "loom_backend": "hrx",
+    "parallel_requests": 8
+   },
+   "launch_command": [
+    "./bin/loom/releases/v0.3.0/loom-serve",
+    "--model=/mnt/scratch/actions-runner-01/_work/_temp/lemonade-loom-8002-2977741699844972-0/deployment.json",
+    "--listen=127.0.0.1:8002",
+    "--device=amdgpu://?completion_spin_ns=4294967295",
+    "--pool_backing=elastic"
+   ],
+   "mtp": false,
+   "checkpoint": "loom-fun/Qwen4-35B-A3B-UD-Q4_K_XL-loom",
+   "load_seconds": 3.2,
+   "options": {
+    "loom_backend": "hrx",
+    "parallel_requests": 8
+   }
+  },
+  "humanevalplus": {
+   "returncode": 0,
+   "seconds": 474.8,
+   "budget_exhausted": false
+  },
+  "hle_generate": {
+   "returncode": 0,
+   "seconds": 6008.7,
+   "budget_exhausted": false
+  },
+  "hle_judge": {
+   "returncode": 0,
+   "seconds": 1987.4,
+   "budget_exhausted": false
+  }
+ },
+ "lemonade_version": "2026.53.0~1979.5841e264",
+ "hardware": {
+  "processor": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+  "memory": "124.94 GB",
+  "os": "Linux-7.0.0-43-generic (Ubuntu 24.04)"
+ },
+ "finished_at": "2026-12-17T19:34:02+00:00",
+ "speed": {
+  "d0": {
+   "samples": 4,
+   "ok": 4,
+   "prompt_tokens": 1096.5,
+   "completion_tokens": 1024.0,
+   "ttft_s": 0.38329468690790236,
+   "prefill_tps": 2908.189825173241,
+   "prefill_source": "backend",
+   "prefill_tps_client": 2892.450711789251,
+   "decode_tps": 103.94650445494545,
+   "decode_source": "backend",
+   "decode_tps_client": 103.85095272159899
+  },
+  "d32k": {
+   "samples": 4,
+   "ok": 4,
+   "prompt_tokens": 33812.0,
+   "completion_tokens": 1024.0,
+   "ttft_s": 8.887043075403199,
+   "prefill_tps": 3824.882709662178,
+   "prefill_source": "backend",
+   "prefill_tps_client": 3818.847122267719,
+   "decode_tps": 108.76678625775554,
+   "decode_source": "backend",
+   "decode_tps_client": 108.6660417292268
+  },
+  "concurrent": {
+   "concurrency": 8,
+   "requests": 16,
+   "ok": 16,
+   "wall_s": 61.374475148972124,
+   "output_tokens": 16384,
+   "aggregate_tps": 266.9513663494749,
+   "per_request_decode_tps": 36.15469916886245,
+   "errors": []
+  },
+  "osl": 1024
+ },
+ "sacb": {
+  "planned": 60,
+  "completed": 60,
+  "errors": 0,
+  "truncated": 0,
+  "sampling": {
+   "temperature": 1.0,
+   "top_k": 20,
+   "top_p": 0.95
+  },
+  "score": 0.6333333333333333,
+  "ci95": 0.1219361095607647,
+  "partial_mean": 0.8760192767042612,
+  "mean_turns": 9.45,
+  "mean_tool_calls": 16.383333333333333,
+  "mean_peak_context": 12282.55,
+  "mean_completion_tokens": 3488.5333333333333,
+  "bad_tool_json": 0,
+  "regressions": 0,
+  "stop_reasons": {
+   "finished": 60
+  },
+  "by_lang": {
+   "python": {
+    "n": 31,
+    "resolved": 0.6451612903225806
+   },
+   "typescript": {
+    "n": 29,
+    "resolved": 0.6206896551724138
+   }
+  },
+  "by_category": {
+   "logic": {
+    "n": 60,
+    "resolved": 0.6333333333333333
+   }
+  },
+  "context_limit": 61440
+ },
+ "humanevalplus": {
+  "planned": 164,
+  "completed": 164,
+  "errors": 0,
+  "truncated": 0,
+  "sampling": {
+   "temperature": 1.0,
+   "top_k": 20,
+   "top_p": 0.95
+  },
+  "score": 0.8902439024390244,
+  "ci95": 0.047841300818291965,
+  "mean_completion_tokens": 627.75
+ },
+ "judge": {
+  "label": "Ternary-Bonsai-2.5-27B PTQ1_0",
+  "kind": "llama-server",
+  "repo": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+  "file": "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+  "server_args": [
+   "-ngl",
+   "99",
+   "-fa",
+   "on",
+   "-c",
+   "262144",
+   "-np",
+   "8",
+   "--jinja"
+  ],
+  "build": "ggml-org/llama.cpp@2067fd224 (PR #29676 head), HIP gfx1151",
+  "version": "version: 1.1.1-dev (build 1, commit 2067fd2)\nbuilt with GNU 13.3.0 for Linux x86_64"
+ },
+ "hle": {
+  "n": 100,
+  "judged": 100,
+  "accuracy": 0.18,
+  "ci95": 0.0753007410322103,
+  "calibration_error": null,
+  "empty_responses": 31,
+  "length_truncated": 33,
+  "unparsed_judgements": 0,
+  "mean_completion_tokens": 16241.68,
+  "by_category": {
+   "Biology/Medicine": {
+    "n": 10,
+    "accuracy": 0.4
+   },
+   "Chemistry": {
+    "n": 5,
+    "accuracy": 0.0
+   },
+   "Computer Science/AI": {
+    "n": 11,
+    "accuracy": 0.36363636363636365
+   },
+   "Engineering": {
+    "n": 3,
+    "accuracy": 0.0
+   },
+   "Humanities/Social Science": {
+    "n": 9,
+    "accuracy": 0.1111111111111111
+   },
+   "Math": {
+    "n": 45,
+    "accuracy": 0.15555555555555556
+   },
+   "Other": {
+    "n": 8,
+    "accuracy": 0.0
+   },
+   "Physics": {
+    "n": 9,
+    "accuracy": 0.2222222222222222
+   }
+  },
+  "by_answer_type": {
+   "exactMatch": {
+    "n": 76,
+    "accuracy": 0.13157894736842105
+   },
+   "multipleChoice": {
+    "n": 24,
+    "accuracy": 0.3333333333333333
+   }
+  },
+  "judge_model": "Ternary-Bonsai-2.5-27B PTQ1_0",
+  "meta": {
+   "dataset": "cais/hle",
+   "revision": "5a81a4c7271a2a2a312b9a690f0c2fde837e4c29",
+   "sample": "hle-text-100-s1234",
+   "sample_size": 100,
+   "sample_sha256": "efcece77846cfb9729011da37270215ff0286c6b2365c5c6e3d0c91f60c8cb1c",
+   "text_only": true,
+   "n_cases": 100,
+   "model": "Qwen4-35B-A3B-UD-Q4_K_XL-Loom",
+   "sampling": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 20
+   },
+   "max_tokens": 30720
+  },
+  "sample": "hle-text-100-s1234",
+  "sample_sha256": "efcece77846cfb9729011da37270215ff0286c6b2365c5c6e3d0c91f60c8cb1c"
+ }
+}
