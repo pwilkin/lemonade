@@ -1,0 +1,40 @@
+name: Model Benchmark
+
+on:
+  push:
+    branches:
+      - ci/model-benchmark
+    paths:
+      - .github/workflows/model-benchmark.yml
+      - tools/model_bench/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: Probe the DevLab runner
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[probe]')
+    runs-on: [self-hosted, Linux, devlab-dispatch, strix-halo]
+    timeout-minutes: 20
+    steps:
+      - name: Describe the runner
+        run: |
+          set +e
+          echo "runner=${{ runner.name }}"; hostname; uname -a; cat /etc/os-release | head -4
+          echo "--- cpu/mem"; nproc; free -g
+          echo "--- disk"; df -h "$GITHUB_WORKSPACE" /tmp "$HOME" ${HF_HOME:+"$HF_HOME"}
+          echo "--- env"; env | grep -E '^(HF_|HUGGING|LEMONADE|XDG|PATH=|HOME=|RUNNER_TOOL|ROCM|HSA)' | sed -E 's/(TOKEN=).*/\1<set>/'
+          echo "--- tools"
+          for t in python3 python3.10 python3.12 python3.13 uv pip3 node npm docker bwrap unshare git gh jq curl rocminfo amd-smi; do printf '%-10s ' "$t"; command -v "$t" >/dev/null && { "$t" --version 2>&1 | head -1; } || echo missing; done
+          echo "--- sudo"; sudo -n true && echo "passwordless sudo ok" || echo "no passwordless sudo"
+          echo "--- unshare"; unshare --map-current-user --net true && echo "unshare user+net ok" || echo "unshare failed"
+          echo "--- gpu"; ls -l /dev/kfd /dev/dri 2>&1 | head; rocminfo 2>/dev/null | grep -m3 -E 'gfx|Marketing'
+          echo "--- docker"; docker info --format '{{.ServerVersion}} {{.Driver}} {{.DockerRootDir}}' 2>&1; docker images --format '{{.Repository}}:{{.Tag}} {{.Size}}' 2>&1 | head -30
+          echo "--- HF cache"; [ -n "$HF_HOME" ] && ls "$HF_HOME" "$HF_HOME/hub" 2>&1 | head -60
+          echo "--- lemonade"; command -v lemonade lemond; ls ~/.cache/lemonade 2>&1 | head; ls ~/.local/share/lemonade-server 2>&1 | head
+          echo "--- apt sources"; grep -rh '^deb ' /etc/apt/sources.list /etc/apt/sources.list.d/ 2>/dev/null | head; ls /etc/apt/sources.list.d/
+          echo "--- network"; curl -sS -o /dev/null -w 'hf %{http_code}\n' https://huggingface.co/api/datasets/ilintar/SACB; curl -sS -o /dev/null -w 'pypi %{http_code}\n' https://pypi.org/simple/ruff/
+          echo "--- limits"; ulimit -a | head -20
+          exit 0
