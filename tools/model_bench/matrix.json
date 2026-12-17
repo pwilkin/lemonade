@@ -191,35 +191,13 @@
           "quant": "UD-Q4_K_XL (Loom bundle)"
         },
         "strata": {
-          "unsupported": "Strata only serves the models in its own catalog (Qwen3.6-35B-A3B and Qwen3.8-Flash-Next variants); Lemonade refuses other checkpoints."
+          "unsupported": "Lemonade pins Strata 0.2.13, which serves only its catalog models (Qwen3.6-35B-A3B, Qwen3.8-Flash-Next). Strata 0.2.33 supports this model, but Lemonade has not integrated a newer Strata yet (lemonade-sdk/lemonade#4444 was closed unmerged)."
         },
         "rocmfpx": {
-          "experimental": true,
-          "quant": "UD-Q4_K_XL (GGUF)",
-          "register": {
-            "name": "user.Qwen4-35B-A3B-ROCmFPX",
-            "recipe": "rocmfpx",
-            "checkpoints": {
-              "main": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL"
-            },
-            "labels": [
-              "mtp"
-            ]
-          }
+          "unsupported": "The ROCm FPX image Lemonade pins (rocm-10.0-rocmfpx, newest available) fails to load the model: unknown pre-tokenizer type 'qwen4'."
         },
         "llamacpp-hrx": {
-          "experimental": true,
-          "quant": "UD-Q4_K_XL (GGUF)",
-          "register": {
-            "name": "user.Qwen4-35B-A3B-HRX",
-            "recipe": "llamacpp-hrx",
-            "checkpoints": {
-              "main": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL"
-            },
-            "labels": [
-              "mtp"
-            ]
-          }
+          "unsupported": "Lemonade's HRX build (hrx-b129) fails to load the model: unknown model architecture 'qwen4exp'."
         }
       }
     },
@@ -266,29 +244,13 @@
           "quant": "UD-Q4_K_XL (Loom bundle)"
         },
         "strata": {
-          "unsupported": "Strata only serves the models in its own catalog (Qwen3.6-35B-A3B and Qwen3.8-Flash-Next variants); Lemonade refuses other checkpoints."
+          "unsupported": "Lemonade pins Strata 0.2.13, which serves only its catalog models (Qwen3.6-35B-A3B, Qwen3.8-Flash-Next). Strata 0.2.33 supports this model, but Lemonade has not integrated a newer Strata yet (lemonade-sdk/lemonade#4444 was closed unmerged)."
         },
         "rocmfpx": {
-          "experimental": true,
-          "quant": "UD-Q4_K_XL (GGUF)",
-          "register": {
-            "name": "user.Inkling-2-Mini-ROCmFPX",
-            "recipe": "rocmfpx",
-            "checkpoints": {
-              "main": "unsloth/Inkling-2-Mini-GGUF:Inkling-2-Mini-UD-Q4_K_XL.gguf"
-            }
-          }
+          "unsupported": "The ROCm FPX image Lemonade pins (rocm-10.0-rocmfpx, newest available) fails to load the model: unknown model architecture 'inkling2_loop'."
         },
         "llamacpp-hrx": {
-          "experimental": true,
-          "quant": "UD-Q4_K_XL (GGUF)",
-          "register": {
-            "name": "user.Inkling-2-Mini-HRX",
-            "recipe": "llamacpp-hrx",
-            "checkpoints": {
-              "main": "unsloth/Inkling-2-Mini-GGUF:Inkling-2-Mini-UD-Q4_K_XL.gguf"
-            }
-          }
+          "unsupported": "Lemonade's HRX build (hrx-b129) fails to load the model: unknown model architecture 'inkling2_loop'."
         }
       }
     }

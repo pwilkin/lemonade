@@ -306,7 +306,7 @@ const COLUMNS = [
   { key: "engine", label: "Engine", get: (r) => engineLabel(r.engine.id), render: (r) => [engineLabel(r.engine.id), r.model.experimental ? el("span", { class: "tag" }, "experimental") : null] },
   { key: "quant", label: "Quant", get: (r) => r.model.quant || "" },
   { key: "slots", label: "Slots", num: true, get: (r) => r.phases?.load_eval?.slots ?? r.phases?.load_agentic?.slots },
-  { key: "mtp", label: "MTP", get: (r) => mtpText(r) },
+  { key: "mtp", label: "Spec. decoding", get: (r) => mtpText(r) },
   ...SPEED_METRICS.map((m) => ({ key: m.key, label: m.title.replace("Prefill, ", "PP ").replace("Decode, ", "TG ").replace("all slots", "all"), num: true, get: m.get, digits: m.digits })),
   ...QUALITY_METRICS.map((m) => ({ key: m.key, label: m.title.replace("Humanity's Last Exam", "HLE").replace(" resolved", "").replace(" pass@1", ""), num: true, get: m.get, digits: m.digits, suite: m.suite })),
   { key: "status", label: "Status", get: (r) => overall(r), render: (r) => el("span", { class: `status ${overall(r)}` }, overall(r)) },
@@ -314,7 +314,8 @@ const COLUMNS = [
 ];
 
 function mtpText(r) {
-  const m = r.phases?.load_agentic?.mtp ?? r.phases?.load_eval?.mtp;
+  const drafted = ["d0", "d32k"].some((d) => r.speed?.[d]?.draft_accept_rate != null);
+  const m = r.config?.speculative ?? (drafted || null) ?? r.phases?.load_agentic?.mtp ?? r.phases?.load_eval?.mtp;
   return m === true ? "on" : m === false ? "off" : "—";
 }
 
@@ -382,7 +383,7 @@ function details(r) {
     ["Slots used", load.slots],
     ["Context per slot", load.context_tokens],
     ["KV layout", load.reported?.kv],
-    ["MTP", mtpText(r)],
+    ["Speculative decoding", mtpText(r)],
     ["Sampling", r.config?.sampling ? JSON.stringify(r.config.sampling) : null],
     ["Runner", r.run?.runner],
   ]), load.options ? el("pre", {}, "load " + JSON.stringify(load.options)) : null,

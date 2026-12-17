@@ -559,6 +559,10 @@ def main() -> int:
                     "concurrent": rep.get("concurrent"),
                     "osl": rep.get("osl"),
                 }
+                result["config"]["speculative"] = any(
+                    (result["speed"].get(d) or {}).get("draft_accept_rate") is not None
+                    for d in ("d0", "d32k")
+                ) or bool(par.get("mtp"))
                 result["status"]["speed"] = "ok" if ph["returncode"] == 0 else "partial"
             else:
                 result["status"]["speed"] = f"failed (exit {ph['returncode']})"
