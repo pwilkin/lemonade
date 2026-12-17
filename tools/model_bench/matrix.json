@@ -175,8 +175,7 @@
           "quant": "UD-Q4_K_XL (GGUF)"
         },
         "nathanw": {
-          "model": "Qwen4-35B-A3B-GGUF",
-          "quant": "UD-Q4_K_XL (GGUF)"
+          "unsupported": "The kyuz0 vulkan-radv-performance image (digest b1108a448e1e, from lemonade-sdk/lemonade#4488) fails to load the model: unknown pre-tokenizer type 'qwen4'."
         },
         "gufo": {
           "model": "Qwen4-35B-A3B-Gufo",
@@ -222,8 +221,7 @@
           "quant": "UD-Q4_K_XL (GGUF)"
         },
         "nathanw": {
-          "model": "Inkling-2-Mini-GGUF",
-          "quant": "UD-Q4_K_XL (GGUF)"
+          "unsupported": "The kyuz0 vulkan-radv-performance image (digest b1108a448e1e, from lemonade-sdk/lemonade#4488) fails to load the model: unknown model architecture 'inkling2_loop'."
         },
         "gufo": {
           "experimental": true,
