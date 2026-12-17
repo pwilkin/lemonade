@@ -132,7 +132,7 @@ def main() -> int:
             for k, e in matrix["engines"].items()
         ],
         "defaults": matrix["defaults"],
-        "judge": matrix["judge"]["model"],
+        "judge": matrix["judge"].get("label") or matrix["judge"].get("model"),
         "unsupported": unsupported,
         "results": results,
     }

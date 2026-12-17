@@ -238,7 +238,7 @@ def generate(args: argparse.Namespace) -> int:
 
 
 def judge(args: argparse.Namespace) -> int:
-    api = Lemonade(args.base_url)
+    api = Lemonade(args.base_url, chat_prefix=args.api_prefix)
     questions = {q["id"]: q for q in load_questions(args.n_cases, args.seed)}
     state = State(args.state)
     extra = json.loads(args.judge_extra)
@@ -296,7 +296,7 @@ def judge(args: argparse.Namespace) -> int:
             if done % 25 == 0 or done == len(todo):
                 state.save()
                 print(f"[hle] judged {done}/{len(todo)}", flush=True)
-    state.data["judge_model"] = args.model
+    state.data["judge_model"] = args.judge_label or args.model
     state.save()
     return 0
 
@@ -369,6 +369,9 @@ def main() -> int:
         p.add_argument(
             "--judge-extra", default='{"temperature": 0, "reasoning_effort": "low"}'
         )
+        p.add_argument("--api-prefix", default="/api/v1")
+        p.add_argument("--judge-label", default=None)
+
     p = sub.add_parser("summary")
     p.add_argument("--state", type=Path, required=True)
     args = ap.parse_args()

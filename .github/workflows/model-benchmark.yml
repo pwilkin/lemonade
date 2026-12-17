@@ -53,6 +53,8 @@ permissions:
 env:
   LLAMA_EVAL_REPO: pwilkin/llama.cpp
   LLAMA_EVAL_SHA: 92e51b4424dd31ad3bcbc21867440e67318fde70
+  JUDGE_LLAMA_REPO: ggml-org/llama.cpp
+  JUDGE_LLAMA_SHA: 2067fd2249e580eca81bce168dfa18e824bf30ac
   PYTHONUNBUFFERED: "1"
 
 jobs:
@@ -188,6 +190,31 @@ jobs:
           lemonade config set backend_startup_timeout_seconds=900
           lemonade backends install ${{ needs.resolve.outputs.install }}
           lemonade backends
+
+      - name: Build the HLE judge's llama-server
+        if: contains(inputs.suites, 'hle')
+        run: |
+          set -euo pipefail
+          root="${XDG_CACHE_HOME:-$HOME/.cache}/model-bench/judge-llama/${JUDGE_LLAMA_SHA:0:12}-gfx1151"
+          if [ ! -x "$root/llama-server" ]; then
+            work="$RUNNER_TEMP/judge-llama"
+            rm -rf "$work" && mkdir -p "$work" && cd "$work"
+            git init -q . && git remote add origin "https://github.com/$JUDGE_LLAMA_REPO"
+            git fetch -q --depth 1 origin "$JUDGE_LLAMA_SHA"
+            git checkout -q FETCH_HEAD
+            cmake -B build -S . -DCMAKE_BUILD_TYPE=Release \
+              -DGGML_HIP=ON -DGGML_VULKAN=OFF -DGGML_CUDA=OFF \
+              -DCMAKE_HIP_COMPILER="$(hipconfig -l)/clang" -DGPU_TARGETS=gfx1151 \
+              -DGGML_HIP_EXPORT_METRICS=Off -DBUILD_SHARED_LIBS=OFF \
+              -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF
+            cmake --build build --target llama-server -j "$(nproc)"
+            mkdir -p "$root.tmp.$$"
+            cp build/bin/llama-server "$root.tmp.$$/"
+            rm -rf "$root" && mv "$root.tmp.$$" "$root"
+          fi
+          "$root/llama-server" --version
+          echo "JUDGE_LLAMA_SERVER=$root/llama-server" >> "$GITHUB_ENV"
+          echo "JUDGE_LLAMA_BUILD=$JUDGE_LLAMA_REPO@${JUDGE_LLAMA_SHA:0:9} (PR #29676 head), HIP gfx1151" >> "$GITHUB_ENV"
 
       - name: Run the benchmark
         env:

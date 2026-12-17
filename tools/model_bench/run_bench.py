@@ -4,12 +4,15 @@ import json
 import os
 import shlex
 import signal
+import socket
 import subprocess
 import sys
 import threading
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+
+import requests
 
 from lemonade_api import Lemonade
 
@@ -153,6 +156,138 @@ def run_phase(
         "seconds": round(time.time() - t0, 1),
         "budget_exhausted": timed_out,
     }
+
+
+def free_port() -> int:
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+def run_judge(
+    judge: Dict[str, Any],
+    api: Lemonade,
+    base_url: str,
+    common: List[str],
+    out: Path,
+    phase_log: Path,
+    budget: Optional[float],
+    result: Dict[str, Any],
+) -> Dict[str, Any]:
+    py = sys.executable
+    base = [
+        py,
+        str(HERE / "hle_eval.py"),
+        "judge",
+        "--judge-extra",
+        json.dumps(judge["extra"]),
+    ]
+    base += [
+        "--max-tokens",
+        str(judge.get("max_tokens", 4096)),
+        "--judge-label",
+        judge["label"],
+        *common,
+    ]
+    if judge.get("kind", "lemonade") == "lemonade":
+        lemonade_cli("pull", judge["model"])
+        api.load(judge["model"], judge["load"])
+        jpar = effective_parallel(
+            api,
+            judge["model"],
+            {"parallel": "parallel_requests"},
+            judge["load"].get("parallel_requests", 1),
+        )
+        result["judge"] = {
+            "label": judge["label"],
+            "kind": "lemonade",
+            "model": judge["model"],
+            "load": judge["load"],
+        }
+        cmd = base + [
+            "--base-url",
+            base_url,
+            "--model",
+            judge["model"],
+            "--concurrency",
+            str(jpar["slots"]),
+        ]
+        return run_phase(cmd, phase_log, budget)
+
+    from huggingface_hub import hf_hub_download
+
+    binary = os.environ.get("JUDGE_LLAMA_SERVER") or judge.get("binary")
+    if not binary or not Path(binary).exists():
+        raise RuntimeError(
+            "the judge's llama-server is missing; set JUDGE_LLAMA_SERVER to its path"
+        )
+    model_path = hf_hub_download(judge["repo"], judge["file"])
+    version = subprocess.run(
+        [binary, "--version"], capture_output=True, text=True, timeout=60
+    )
+    port = free_port()
+    server_cmd = [
+        binary,
+        "-m",
+        model_path,
+        "--host",
+        "127.0.0.1",
+        "--port",
+        str(port),
+        *judge["server_args"],
+    ]
+    result["judge"] = {
+        "label": judge["label"],
+        "kind": "llama-server",
+        "repo": judge["repo"],
+        "file": judge["file"],
+        "server_args": judge["server_args"],
+        "build": os.environ.get("JUDGE_LLAMA_BUILD"),
+        "version": (version.stdout + version.stderr).strip()[-300:],
+    }
+    log("$ " + " ".join(shlex.quote(c) for c in server_cmd))
+    with (out / "judge-server.log").open("w") as fh:
+        server = subprocess.Popen(
+            server_cmd, stdout=fh, stderr=subprocess.STDOUT, start_new_session=True
+        )
+    try:
+        deadline = time.time() + 900
+        while True:
+            if server.poll() is not None:
+                raise RuntimeError(
+                    f"judge llama-server exited with {server.returncode}; see judge-server.log"
+                )
+            try:
+                if (
+                    requests.get(
+                        f"http://127.0.0.1:{port}/health", timeout=5
+                    ).status_code
+                    == 200
+                ):
+                    break
+            except requests.RequestException:
+                pass
+            if time.time() > deadline:
+                raise RuntimeError("judge llama-server did not become ready in 900 s")
+            time.sleep(3)
+        cmd = base + [
+            "--base-url",
+            f"http://127.0.0.1:{port}",
+            "--api-prefix",
+            "/v1",
+            "--model",
+            judge["label"],
+            "--concurrency",
+            str(judge.get("slots", 1)),
+        ]
+        return run_phase(cmd, phase_log, budget)
+    finally:
+        os.killpg(server.pid, signal.SIGTERM)
+        try:
+            server.wait(timeout=60)
+        except subprocess.TimeoutExpired:
+            os.killpg(server.pid, signal.SIGKILL)
+            server.wait()
 
 
 def summarize_llama_eval(state_path: Path, kind: str) -> Dict[str, Any]:
@@ -550,34 +685,18 @@ def main() -> int:
             ]
             ph = run_phase(cmd, phase_log, budgets.get("hle"))
             result["phases"]["hle_generate"] = ph
-            judge = matrix["judge"]
             try:
                 api.unload_all()
-                lemonade_cli("pull", judge["model"])
-                api.load(judge["model"], judge["load"])
-                jpar = effective_parallel(
+                jph = run_judge(
+                    matrix["judge"],
                     api,
-                    judge["model"],
-                    {"parallel": "parallel_requests"},
-                    judge["load"].get("parallel_requests", 1),
-                )
-                cmd = [
-                    py,
-                    str(HERE / "hle_eval.py"),
-                    "judge",
-                    "--base-url",
                     base_url,
-                    "--model",
-                    judge["model"],
-                    "--concurrency",
-                    str(jpar["slots"]),
-                    "--judge-extra",
-                    json.dumps(judge["extra"]),
-                    "--max-tokens",
-                    str(judge.get("max_tokens", 4096)),
-                    *common,
-                ]
-                jph = run_phase(cmd, phase_log, budgets.get("hle_judge"))
+                    common,
+                    args.out,
+                    phase_log,
+                    budgets.get("hle_judge"),
+                    result,
+                )
                 result["phases"]["hle_judge"] = jph
             except Exception as e:
                 log(f"judge failed: {e}")

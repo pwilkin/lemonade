@@ -56,9 +56,15 @@ class StreamResult:
 
 
 class Lemonade:
-    def __init__(self, base_url: str, api_key: Optional[str] = None):
+    def __init__(
+        self,
+        base_url: str,
+        api_key: Optional[str] = None,
+        chat_prefix: str = "/api/v1",
+    ):
         self.base_url = base_url.rstrip("/")
         self.api_key = api_key
+        self.chat_prefix = "/" + chat_prefix.strip("/")
         self._local = threading.local()
 
     @property
@@ -73,10 +79,6 @@ class Lemonade:
 
     def url(self, path: str) -> str:
         return f"{self.base_url}/api/v1/{path.lstrip('/')}"
-
-    @property
-    def openai_base(self) -> str:
-        return self.base_url
 
     def get(self, path: str, timeout: float = 60) -> Any:
         r = self.session.get(self.url(path), timeout=timeout)
@@ -149,7 +151,7 @@ class Lemonade:
         res = StreamResult(ok=False, t_start=time.perf_counter())
         try:
             with self.session.post(
-                f"{self.base_url}/api/v1/chat/completions",
+                f"{self.base_url}{self.chat_prefix}/chat/completions",
                 json=body,
                 stream=True,
                 timeout=(30, timeout),
