@@ -18,6 +18,8 @@ from lemonade_api import Lemonade
 
 HERE = Path(__file__).resolve().parent
 SUITES = ("speed", "sacb", "humanevalplus", "hle")
+DRAFT_REPORTING_RECIPES = ("llamacpp", "llamacpp-hrx", "rocmfpx")
+EVAL_PROMPT_ROOM = 2048
 
 HEP_BROKEN = "assert _poly(*candidate(*inp), inp) <= 0.0001"
 HEP_FIXED = (
@@ -559,10 +561,16 @@ def main() -> int:
                     "concurrent": rep.get("concurrent"),
                     "osl": rep.get("osl"),
                 }
-                result["config"]["speculative"] = any(
+                drafted = any(
                     (result["speed"].get(d) or {}).get("draft_accept_rate") is not None
                     for d in ("d0", "d32k")
-                ) or bool(par.get("mtp"))
+                )
+                if drafted or par.get("mtp"):
+                    result["config"]["speculative"] = True
+                elif engine["recipe"] in DRAFT_REPORTING_RECIPES:
+                    result["config"]["speculative"] = False
+                else:
+                    result["config"]["speculative"] = None
                 result["status"]["speed"] = "ok" if ph["returncode"] == 0 else "partial"
             else:
                 result["status"]["speed"] = f"failed (exit {ph['returncode']})"
@@ -624,6 +632,15 @@ def main() -> int:
                     result["status"][s] = f"load failed: {str(e)[:500]}"
             par = None
             save()
+        gen_cap: Optional[int] = None
+        if par and (
+            not par["context_tokens"] or par["context_tokens"] > defaults["ctx_eval"]
+        ):
+            gen_cap = defaults["ctx_eval"] - EVAL_PROMPT_ROOM
+            result["config"]["generation_cap"] = gen_cap
+            log(
+                f"engine context is {par['context_tokens']}; capping generation at {gen_cap} tokens"
+            )
         if par and "humanevalplus" in suites:
             state = args.out / "humanevalplus-state.json"
             data = prepare_humanevalplus(args.out / "humanevalplus.jsonl")
@@ -650,6 +667,8 @@ def main() -> int:
             ]
             if profile.get("humanevalplus_cases"):
                 cmd += ["--n_cases", str(profile["humanevalplus_cases"])]
+            if gen_cap:
+                cmd += ["--n_predict", str(gen_cap)]
             ph = run_phase(cmd, phase_log, budgets.get("humanevalplus"), eval_env)
             result["phases"]["humanevalplus"] = ph
             result["humanevalplus"] = summarize_llama_eval(state, "humanevalplus")
@@ -687,6 +706,8 @@ def main() -> int:
                 json.dumps(sampling),
                 *common,
             ]
+            if gen_cap:
+                cmd += ["--max-tokens", str(gen_cap)]
             ph = run_phase(cmd, phase_log, budgets.get("hle"))
             result["phases"]["hle_generate"] = ph
             try:

@@ -384,6 +384,7 @@ function details(r) {
     ["Context per slot", load.context_tokens],
     ["KV layout", load.reported?.kv],
     ["Speculative decoding", mtpText(r)],
+    ["Generation cap", r.config?.generation_cap ? `${r.config.generation_cap} tokens (engine context not settable)` : null],
     ["Sampling", r.config?.sampling ? JSON.stringify(r.config.sampling) : null],
     ["Runner", r.run?.runner],
   ]), load.options ? el("pre", {}, "load " + JSON.stringify(load.options)) : null,
