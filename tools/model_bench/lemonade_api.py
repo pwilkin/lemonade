@@ -171,7 +171,8 @@ class Lemonade:
     @staticmethod
     def _consume_sse(r: requests.Response, res: StreamResult) -> None:
         tool_calls: Dict[int, Dict[str, Any]] = {}
-        for raw in r.iter_lines(decode_unicode=True):
+        for raw_bytes in r.iter_lines():
+            raw = raw_bytes.decode("utf-8", errors="replace")
             if not raw or not raw.startswith("data:"):
                 continue
             data = raw[5:].strip()
