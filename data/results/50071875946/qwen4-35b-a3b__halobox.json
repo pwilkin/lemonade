@@ -1,0 +1,434 @@
+{
+ "schema": 1,
+ "profile": "smoke",
+ "started_at": "2026-12-17T14:44:02+00:00",
+ "run": {
+  "id": "50071875946",
+  "attempt": "1",
+  "url": "https://github.com/pwilkin/lemonade/actions/runs/50071875946",
+  "sha": "5841e2648560e7daee403d5f66d7fa5df3edbdfa",
+  "ref": "ci/model-benchmark",
+  "runner": "ephemeral-devlab-x2-la03-s01-d01-154382343216"
+ },
+ "engine": {
+  "id": "halobox",
+  "label": "halo-box",
+  "recipe": "llamacpp",
+  "backend": "halobox",
+  "version": "rocm-10.0-strix-llama@7d817feaa0fe"
+ },
+ "model": {
+  "key": "qwen4-35b-a3b",
+  "label": "Qwen4-35B-A3B",
+  "family": "Qwen4 MoE",
+  "lemonade_model": "Qwen4-35B-A3B-GGUF",
+  "quant": "UD-Q4_K_XL (GGUF)",
+  "experimental": false
+ },
+ "config": {
+  "ctx_eval": 32768,
+  "ctx_agentic": 65536,
+  "parallel_requested": 8,
+  "sampling": {
+   "temperature": 1.0,
+   "top_p": 0.95,
+   "top_k": 20
+  },
+  "speed_sampling": {
+   "temperature": 0
+  }
+ },
+ "status": {
+  "speed": "ok",
+  "sacb": "ok",
+  "humanevalplus": "ok",
+  "hle": "ok"
+ },
+ "phases": {
+  "load_agentic": {
+   "slots": 8,
+   "reported": {
+    "context_tokens": 65536,
+    "kv": "per_request",
+    "requests": 8,
+    "verified": true
+   },
+   "context_tokens": 65536,
+   "recipe_options": {
+    "ctx_size": 65536,
+    "llamacpp_args": "--spec-type draft-mtp -b 2048 -ub 2048",
+    "llamacpp_backend": "halobox",
+    "parallel_requests": 8
+   },
+   "launch_command": [
+    "docker",
+    "run",
+    "--rm",
+    "--init",
+    "--name",
+    "lemonade-36105-llamacpp-halobox-Qwen4-35B-A3B-GGUF",
+    "--label",
+    "ai.lemonade",
+    "--label",
+    "ai.lemonade.recipe=llamacpp",
+    "--label",
+    "ai.lemonade.backend=halobox",
+    "--label",
+    "ai.lemonade.model=Qwen4-35B-A3B-GGUF",
+    "--label",
+    "ai.lemonade.port=8001",
+    "--cap-drop=all",
+    "--security-opt=no-new-privileges",
+    "--pull=never",
+    "--network=lemonade-36105-llamacpp-halobox-Qwen4-35B-A3B-GGUF",
+    "--device",
+    "/dev/dri",
+    "--device",
+    "/dev/kfd",
+    "--group-add",
+    "44",
+    "--group-add",
+    "992",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf:/mnt/models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf:ro,z",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf:/mnt/models/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf:ro,z",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/3260a77d6f04ad2a5b227b1915b6a1d148140fad/mmproj-F16.gguf:/mnt/models/mmproj-F16.gguf:ro,z",
+    "--env",
+    "HOME=/tmp",
+    "--env",
+    "HIP_VISIBLE_DEVICES=0",
+    "docker.io/kyuz0/amd-strix-halo-toolboxes@sha256:7d817feaa0fe5d79abcc962ab45a9b55539c4bc3d3cf46d3cdf57d182e97b749",
+    "llama-server",
+    "-m",
+    "/mnt/models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+    "--ctx-size",
+    "524288",
+    "--parallel",
+    "8",
+    "--no-kv-unified",
+    "--port",
+    "8001",
+    "--host",
+    "0.0.0.0",
+    "--jinja",
+    "--metrics",
+    "-lv",
+    "4",
+    "--mmproj",
+    "/mnt/models/mmproj-F16.gguf",
+    "--spec-type",
+    "draft-mtp",
+    "-b",
+    "2048",
+    "-ub",
+    "2048"
+   ],
+   "mtp": true,
+   "checkpoint": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL",
+   "load_seconds": 9.1,
+   "options": {
+    "llamacpp_backend": "halobox",
+    "ctx_size": 65536,
+    "parallel_requests": 8
+   }
+  },
+  "speed": {
+   "returncode": 0,
+   "seconds": 92.2,
+   "budget_exhausted": false
+  },
+  "sacb": {
+   "returncode": 0,
+   "seconds": 238.9,
+   "budget_exhausted": false
+  },
+  "load_eval": {
+   "slots": 8,
+   "reported": {
+    "context_tokens": 32768,
+    "kv": "per_request",
+    "requests": 8,
+    "verified": true
+   },
+   "context_tokens": 32768,
+   "recipe_options": {
+    "ctx_size": 32768,
+    "llamacpp_args": "--spec-type draft-mtp -b 2048 -ub 2048",
+    "llamacpp_backend": "halobox",
+    "parallel_requests": 8
+   },
+   "launch_command": [
+    "docker",
+    "run",
+    "--rm",
+    "--init",
+    "--name",
+    "lemonade-36105-llamacpp-halobox-Qwen4-35B-A3B-GGUF",
+    "--label",
+    "ai.lemonade",
+    "--label",
+    "ai.lemonade.recipe=llamacpp",
+    "--label",
+    "ai.lemonade.backend=halobox",
+    "--label",
+    "ai.lemonade.model=Qwen4-35B-A3B-GGUF",
+    "--label",
+    "ai.lemonade.port=8001",
+    "--cap-drop=all",
+    "--security-opt=no-new-privileges",
+    "--pull=never",
+    "--network=lemonade-36105-llamacpp-halobox-Qwen4-35B-A3B-GGUF",
+    "--device",
+    "/dev/dri",
+    "--device",
+    "/dev/kfd",
+    "--group-add",
+    "44",
+    "--group-add",
+    "992",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf:/mnt/models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf:ro,z",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf:/mnt/models/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf:ro,z",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/3260a77d6f04ad2a5b227b1915b6a1d148140fad/mmproj-F16.gguf:/mnt/models/mmproj-F16.gguf:ro,z",
+    "--env",
+    "HOME=/tmp",
+    "--env",
+    "HIP_VISIBLE_DEVICES=0",
+    "docker.io/kyuz0/amd-strix-halo-toolboxes@sha256:7d817feaa0fe5d79abcc962ab45a9b55539c4bc3d3cf46d3cdf57d182e97b749",
+    "llama-server",
+    "-m",
+    "/mnt/models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+    "--ctx-size",
+    "262144",
+    "--parallel",
+    "8",
+    "--no-kv-unified",
+    "--port",
+    "8001",
+    "--host",
+    "0.0.0.0",
+    "--jinja",
+    "--metrics",
+    "-lv",
+    "4",
+    "--mmproj",
+    "/mnt/models/mmproj-F16.gguf",
+    "--spec-type",
+    "draft-mtp",
+    "-b",
+    "2048",
+    "-ub",
+    "2048"
+   ],
+   "mtp": true,
+   "checkpoint": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL",
+   "load_seconds": 8.8,
+   "options": {
+    "llamacpp_backend": "halobox",
+    "ctx_size": 32768,
+    "parallel_requests": 8
+   }
+  },
+  "humanevalplus": {
+   "returncode": 0,
+   "seconds": 27.5,
+   "budget_exhausted": false
+  },
+  "hle_generate": {
+   "returncode": 0,
+   "seconds": 1963.4,
+   "budget_exhausted": false
+  },
+  "hle_judge": {
+   "returncode": 0,
+   "seconds": 95.9,
+   "budget_exhausted": false
+  }
+ },
+ "lemonade_version": "2026.53.0~1979.5841e264",
+ "hardware": {
+  "processor": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+  "memory": "124.94 GB",
+  "os": "Linux-7.0.0-43-generic (Ubuntu 24.04)"
+ },
+ "finished_at": "2026-12-17T15:31:43+00:00",
+ "speed": {
+  "d0": {
+   "samples": 2,
+   "ok": 2,
+   "prompt_tokens": 1084.5,
+   "completion_tokens": 256.0,
+   "ttft_s": 0.6329851120244712,
+   "prefill_tps": 1843.8866514751467,
+   "prefill_source": "backend",
+   "prefill_tps_client": 1715.1196219623976,
+   "decode_tps": 64.72073585113327,
+   "decode_source": "backend",
+   "decode_tps_client": 64.72975412917481,
+   "draft_accept_rate": 0.6145251396648045
+  },
+  "d32k": {
+   "samples": 2,
+   "ok": 2,
+   "prompt_tokens": 33723.0,
+   "completion_tokens": 256.0,
+   "ttft_s": 15.856656075571664,
+   "prefill_tps": 2155.0407121035705,
+   "prefill_source": "backend",
+   "prefill_tps_client": 2130.800630446389,
+   "decode_tps": 67.94283003351993,
+   "decode_source": "backend",
+   "decode_tps_client": 67.95424744806593,
+   "draft_accept_rate": 0.8306636155606407
+  },
+  "concurrent": {
+   "concurrency": 8,
+   "requests": 16,
+   "ok": 16,
+   "wall_s": 39.525770517997444,
+   "output_tokens": 4096,
+   "aggregate_tps": 103.6285933536691,
+   "per_request_decode_tps": 14.817181324165379,
+   "errors": []
+  },
+  "osl": 256
+ },
+ "sacb": {
+  "planned": 4,
+  "completed": 4,
+  "errors": 0,
+  "truncated": 0,
+  "sampling": {
+   "temperature": 1.0,
+   "top_k": 20,
+   "top_p": 0.95
+  },
+  "score": 0.25,
+  "ci95": 0.4243524478543749,
+  "partial_mean": 0.7217261904761905,
+  "mean_turns": 9.5,
+  "mean_tool_calls": 18.25,
+  "mean_peak_context": 12168.5,
+  "mean_completion_tokens": 2861.5,
+  "bad_tool_json": 0,
+  "regressions": 0,
+  "stop_reasons": {
+   "finished": 4
+  },
+  "by_lang": {
+   "python": {
+    "n": 2,
+    "resolved": 0.0
+   },
+   "typescript": {
+    "n": 2,
+    "resolved": 0.5
+   }
+  },
+  "by_category": {
+   "logic": {
+    "n": 4,
+    "resolved": 0.25
+   }
+  },
+  "context_limit": 61440
+ },
+ "humanevalplus": {
+  "planned": 8,
+  "completed": 8,
+  "errors": 0,
+  "truncated": 0,
+  "sampling": {
+   "temperature": 1.0,
+   "top_k": 20,
+   "top_p": 0.95
+  },
+  "score": 1.0,
+  "ci95": 0.0,
+  "mean_completion_tokens": 301.875
+ },
+ "judge": {
+  "label": "Ternary-Bonsai-2.5-27B PTQ1_0",
+  "kind": "llama-server",
+  "repo": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+  "file": "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+  "server_args": [
+   "-ngl",
+   "99",
+   "-fa",
+   "on",
+   "-c",
+   "262144",
+   "-np",
+   "8",
+   "--jinja"
+  ],
+  "build": "ggml-org/llama.cpp@2067fd224 (PR #29676 head), HIP gfx1151",
+  "version": "version: 1.1.1-dev (build 1, commit 2067fd2)\nbuilt with GNU 13.3.0 for Linux x86_64"
+ },
+ "hle": {
+  "n": 8,
+  "judged": 8,
+  "accuracy": 0.25,
+  "ci95": 0.3000624934909393,
+  "calibration_error": null,
+  "empty_responses": 3,
+  "length_truncated": 3,
+  "unparsed_judgements": 0,
+  "mean_completion_tokens": 14739.25,
+  "by_category": {
+   "Biology/Medicine": {
+    "n": 1,
+    "accuracy": 0.0
+   },
+   "Computer Science/AI": {
+    "n": 1,
+    "accuracy": 0.0
+   },
+   "Humanities/Social Science": {
+    "n": 1,
+    "accuracy": 0.0
+   },
+   "Math": {
+    "n": 3,
+    "accuracy": 0.6666666666666666
+   },
+   "Other": {
+    "n": 1,
+    "accuracy": 0.0
+   },
+   "Physics": {
+    "n": 1,
+    "accuracy": 0.0
+   }
+  },
+  "by_answer_type": {
+   "exactMatch": {
+    "n": 5,
+    "accuracy": 0.2
+   },
+   "multipleChoice": {
+    "n": 3,
+    "accuracy": 0.3333333333333333
+   }
+  },
+  "judge_model": "Ternary-Bonsai-2.5-27B PTQ1_0",
+  "meta": {
+   "dataset": "cais/hle",
+   "text_only": true,
+   "n_cases": 8,
+   "seed": 1234,
+   "model": "Qwen4-35B-A3B-GGUF",
+   "sampling": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 20
+   },
+   "max_tokens": null
+  }
+ }
+}
