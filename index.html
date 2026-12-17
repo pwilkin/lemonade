@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lemonade model benchmarks</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="viz-root">
+  <header class="page-head">
+    <div>
+      <h1>Lemonade model benchmarks</h1>
+      <p class="sub" id="subtitle">Speed and quality of local LLM engines, run through Lemonade on AMD Strix Halo.</p>
+    </div>
+    <button type="button" class="ghost" id="theme-toggle" aria-label="Switch colour theme">Theme</button>
+  </header>
+
+  <section class="filters" aria-label="Filters">
+    <label class="field">Profile
+      <select id="f-profile">
+        <option value="full">Full</option>
+        <option value="smoke">Smoke test</option>
+      </select>
+    </label>
+    <label class="field">Runs
+      <select id="f-view">
+        <option value="latest">Latest per pair</option>
+        <option value="all">Every run</option>
+      </select>
+    </label>
+    <div class="field">Models<div class="chips" id="f-models"></div></div>
+    <div class="field">Engines<div class="chips" id="f-engines"></div></div>
+    <label class="check"><input type="checkbox" id="f-experimental" checked> Experimental pairs</label>
+  </section>
+
+  <section class="tiles" id="tiles" aria-label="Overview"></section>
+
+  <section>
+    <h2>Speed</h2>
+    <p class="note">Single request at a time on SPEED-Bench prompts: depth 0 uses the ~1k-token split, depth 32k the ~32k-token split. Decode includes MTP or other speculative decoding where the engine enables it. The aggregate row runs one request per slot at once.</p>
+    <div class="grid" id="speed-charts"></div>
+  </section>
+
+  <section>
+    <h2>Quality</h2>
+    <p class="note">Whiskers show the 95% confidence interval. SACB and HLE use the model's recommended sampling; HLE answers are graded by a fixed judge model.</p>
+    <div class="grid" id="quality-charts"></div>
+  </section>
+
+  <section>
+    <h2>Speed against quality</h2>
+    <div class="grid one" id="scatter"></div>
+  </section>
+
+  <section>
+    <h2>All results</h2>
+    <p class="note">Click a row for its configuration and breakdowns. Column headers sort.</p>
+    <div class="table-wrap"><table id="results"></table></div>
+  </section>
+
+  <section>
+    <h2>Pairs that cannot run</h2>
+    <ul class="unsupported" id="unsupported"></ul>
+  </section>
+
+  <section class="method">
+    <h2>Method</h2>
+    <ul>
+      <li>Each job installs Lemonade from the commit under test on a DevLab Strix Halo runner (Ryzen AI Max+ 395, 128 GB), pulls the model and loads it with up to 8 parallel slots, each with its full context.</li>
+      <li>Speed and SACB run with a 64k context; HumanEval+ and HLE with 32k.</li>
+      <li><b>SACB</b>: the agentic suite of llama-eval (60 bug-fix tasks over three repositories, Python and TypeScript). A task counts as resolved when all failing tests pass and nothing that passed breaks.</li>
+      <li><b>HumanEval+</b>: EvalPlus's extended tests for the 164 HumanEval problems, pass@1, graded by llama-eval's sandboxed executor. The HumanEval/32 check is corrected to a scale-aware residual test, because the published one fails every solution.</li>
+      <li><b>HLE</b>: a fixed, category-stratified sample of the text-only questions of Humanity's Last Exam, with the official prompts and judge template.</li>
+    </ul>
+  </section>
+
+  <footer id="footer"></footer>
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+ "schema": 1,
+ "profile": "smoke",
+ "missing": true,
+ "run": {
+  "id": "50049613708",
+  "url": "https://github.com/pwilkin/lemonade/actions/runs/50049613708"
+ },
+ "engine": {
+  "id": "nathanw",
+  "label": "llama.cpp (kyuz0 toolbox)",
+  "recipe": "llamacpp",
+  "backend": "nathanw"
+ },
+ "model": {
+  "key": "inkling-2-mini",
+  "label": "Inkling-2-Mini",
+  "family": "Inkling 2",
+  "lemonade_model": "Inkling-2-Mini-GGUF",
+  "quant": "UD-Q4_K_XL (GGUF)",
+  "experimental": false
+ },
+ "status": {
+  "speed": "job failed before writing results",
+  "sacb": "job failed before writing results",
+  "humanevalplus": "job failed before writing results",
+  "hle": "job failed before writing results"
+ },
+ "finished_at": "2026-12-17T12:24:08+00:00"
+}
