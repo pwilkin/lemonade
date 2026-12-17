@@ -1,0 +1,424 @@
+{
+ "schema": 1,
+ "profile": "full",
+ "started_at": "2026-12-17T16:39:54+00:00",
+ "run": {
+  "id": "50103439104",
+  "attempt": "1",
+  "url": "https://github.com/pwilkin/lemonade/actions/runs/50103439104",
+  "sha": "20604ecda72517310cf0186ee93392b9dcd7f670",
+  "ref": "ci/model-benchmark",
+  "runner": "ephemeral-devlab-x2-la03-s02-d03-154480973685"
+ },
+ "engine": {
+  "id": "halogen",
+  "label": "Halogen",
+  "recipe": "halogen",
+  "backend": "rocm",
+  "version": "0.23.4@2a239d9f167f"
+ },
+ "model": {
+  "key": "qwen4-35b-a3b",
+  "label": "Qwen4-35B-A3B",
+  "family": "Qwen4 MoE",
+  "lemonade_model": "Qwen4-35B-A3B-Halogen",
+  "quant": "HT4 (Halogen)",
+  "experimental": false
+ },
+ "config": {
+  "ctx_eval": 32768,
+  "ctx_agentic": 65536,
+  "parallel_requested": 8,
+  "sampling": {
+   "temperature": 1.0,
+   "top_p": 0.95,
+   "top_k": 20
+  },
+  "speed_sampling": {
+   "temperature": 0
+  },
+  "speculative": true,
+  "generation_cap": 30720
+ },
+ "status": {
+  "speed": "ok",
+  "sacb": "ok",
+  "humanevalplus": "ok",
+  "hle": "ok"
+ },
+ "phases": {
+  "load_agentic": {
+   "slots": 1,
+   "reported": null,
+   "context_tokens": 262144,
+   "recipe_options": {
+    "ctx_size": 65536
+   },
+   "launch_command": [
+    "docker",
+    "run",
+    "--rm",
+    "--init",
+    "--name",
+    "lemonade-46561-halogen-rocm-Qwen4-35B-A3B-Halogen",
+    "--label",
+    "ai.lemonade",
+    "--label",
+    "ai.lemonade.recipe=halogen",
+    "--label",
+    "ai.lemonade.backend=rocm",
+    "--label",
+    "ai.lemonade.model=Qwen4-35B-A3B-Halogen",
+    "--label",
+    "ai.lemonade.port=8001",
+    "--cap-drop=all",
+    "--security-opt=no-new-privileges",
+    "--pull=never",
+    "--network=lemonade-46561-halogen-rocm-Qwen4-35B-A3B-Halogen",
+    "--device",
+    "/dev/dri",
+    "--device",
+    "/dev/kfd",
+    "--group-add",
+    "44",
+    "--group-add",
+    "992",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--peonist-ai--halogen-qwen4-35b-a3b-ht4/snapshots/4d08e8b145e2f489d1e1490002d3bcc53a54885c/qwen4-35b-a3b-ht4.hgn:/mnt/models/qwen4-35b-a3b-ht4.hgn:ro,z",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--peonist-ai--halogen-qwen4-35b-a3b-ht4/snapshots/4d08e8b145e2f489d1e1490002d3bcc53a54885c/qwen4-35b-a3b-ht4-ngram.hgn:/mnt/models/qwen4-35b-a3b-ht4-ngram.hgn:ro,z",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--peonist-ai--halogen-qwen4-35b-a3b-ht4/snapshots/4d08e8b145e2f489d1e1490002d3bcc53a54885c/qwen4-35b-a3b-drafter-v2.hgn:/mnt/models/qwen4-35b-a3b-drafter-v2.hgn:ro,z",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--peonist-ai--halogen-qwen4-35b-a3b-ht4/snapshots/4d08e8b145e2f489d1e1490002d3bcc53a54885c/tokenizer/chat_template.jinja:/mnt/models/tokenizer/chat_template.jinja:ro,z",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--peonist-ai--halogen-qwen4-35b-a3b-ht4/snapshots/4d08e8b145e2f489d1e1490002d3bcc53a54885c/tokenizer/generation_config.json:/mnt/models/tokenizer/generation_config.json:ro,z",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--peonist-ai--halogen-qwen4-35b-a3b-ht4/snapshots/4d08e8b145e2f489d1e1490002d3bcc53a54885c/tokenizer/merges.txt:/mnt/models/tokenizer/merges.txt:ro,z",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--peonist-ai--halogen-qwen4-35b-a3b-ht4/snapshots/4d08e8b145e2f489d1e1490002d3bcc53a54885c/tokenizer/tokenizer.json:/mnt/models/tokenizer/tokenizer.json:ro,z",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--peonist-ai--halogen-qwen4-35b-a3b-ht4/snapshots/4d08e8b145e2f489d1e1490002d3bcc53a54885c/tokenizer/tokenizer_config.json:/mnt/models/tokenizer/tokenizer_config.json:ro,z",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--peonist-ai--halogen-qwen4-35b-a3b-ht4/snapshots/4d08e8b145e2f489d1e1490002d3bcc53a54885c/tokenizer/vocab.json:/mnt/models/tokenizer/vocab.json:ro,z",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--peonist-ai--halogen-qwen4-35b-a3b-ht4/snapshots/4d08e8b145e2f489d1e1490002d3bcc53a54885c/qwen4-35b-a3b-vision.hgn:/mnt/models/qwen4-35b-a3b-vision.hgn:ro,z",
+    "--env",
+    "HOME=/tmp",
+    "--env",
+    "HIP_VISIBLE_DEVICES=0",
+    "--env",
+    "HALOGEN_CHECKPOINT=/mnt/models/qwen4-35b-a3b-ht4.hgn",
+    "--env",
+    "HALOGEN_NGRAM_TABLE=/mnt/models/qwen4-35b-a3b-ht4-ngram.hgn",
+    "--env",
+    "HALOGEN_TOKENIZER=/mnt/models/tokenizer",
+    "--env",
+    "HALOGEN_VISION_TOWER=/mnt/models/qwen4-35b-a3b-vision.hgn",
+    "--env",
+    "HALOGEN_API_PORT=8001",
+    "--env",
+    "HALOGEN_CTX=65536",
+    "ghcr.io/peonist-ai/halogen-flash-server@sha256:2a239d9f167f7e00a8de62c1b05065e11d2b98f41277b990756482cde08136d1"
+   ],
+   "mtp": false,
+   "checkpoint": "peonist-ai/halogen-qwen4-35b-a3b-ht4:qwen4-35b-a3b-ht4.hgn",
+   "load_seconds": 15.4,
+   "options": {
+    "ctx_size": 65536
+   }
+  },
+  "speed": {
+   "returncode": 0,
+   "seconds": 101.9,
+   "budget_exhausted": false
+  },
+  "sacb": {
+   "returncode": 0,
+   "seconds": 1859.5,
+   "budget_exhausted": false
+  },
+  "load_eval": {
+   "slots": 1,
+   "reported": null,
+   "context_tokens": 262144,
+   "recipe_options": {
+    "ctx_size": 32768
+   },
+   "launch_command": [
+    "docker",
+    "run",
+    "--rm",
+    "--init",
+    "--name",
+    "lemonade-46561-halogen-rocm-Qwen4-35B-A3B-Halogen",
+    "--label",
+    "ai.lemonade",
+    "--label",
+    "ai.lemonade.recipe=halogen",
+    "--label",
+    "ai.lemonade.backend=rocm",
+    "--label",
+    "ai.lemonade.model=Qwen4-35B-A3B-Halogen",
+    "--label",
+    "ai.lemonade.port=8001",
+    "--cap-drop=all",
+    "--security-opt=no-new-privileges",
+    "--pull=never",
+    "--network=lemonade-46561-halogen-rocm-Qwen4-35B-A3B-Halogen",
+    "--device",
+    "/dev/dri",
+    "--device",
+    "/dev/kfd",
+    "--group-add",
+    "44",
+    "--group-add",
+    "992",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--peonist-ai--halogen-qwen4-35b-a3b-ht4/snapshots/4d08e8b145e2f489d1e1490002d3bcc53a54885c/qwen4-35b-a3b-ht4.hgn:/mnt/models/qwen4-35b-a3b-ht4.hgn:ro,z",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--peonist-ai--halogen-qwen4-35b-a3b-ht4/snapshots/4d08e8b145e2f489d1e1490002d3bcc53a54885c/qwen4-35b-a3b-ht4-ngram.hgn:/mnt/models/qwen4-35b-a3b-ht4-ngram.hgn:ro,z",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--peonist-ai--halogen-qwen4-35b-a3b-ht4/snapshots/4d08e8b145e2f489d1e1490002d3bcc53a54885c/qwen4-35b-a3b-drafter-v2.hgn:/mnt/models/qwen4-35b-a3b-drafter-v2.hgn:ro,z",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--peonist-ai--halogen-qwen4-35b-a3b-ht4/snapshots/4d08e8b145e2f489d1e1490002d3bcc53a54885c/tokenizer/chat_template.jinja:/mnt/models/tokenizer/chat_template.jinja:ro,z",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--peonist-ai--halogen-qwen4-35b-a3b-ht4/snapshots/4d08e8b145e2f489d1e1490002d3bcc53a54885c/tokenizer/generation_config.json:/mnt/models/tokenizer/generation_config.json:ro,z",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--peonist-ai--halogen-qwen4-35b-a3b-ht4/snapshots/4d08e8b145e2f489d1e1490002d3bcc53a54885c/tokenizer/merges.txt:/mnt/models/tokenizer/merges.txt:ro,z",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--peonist-ai--halogen-qwen4-35b-a3b-ht4/snapshots/4d08e8b145e2f489d1e1490002d3bcc53a54885c/tokenizer/tokenizer.json:/mnt/models/tokenizer/tokenizer.json:ro,z",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--peonist-ai--halogen-qwen4-35b-a3b-ht4/snapshots/4d08e8b145e2f489d1e1490002d3bcc53a54885c/tokenizer/tokenizer_config.json:/mnt/models/tokenizer/tokenizer_config.json:ro,z",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--peonist-ai--halogen-qwen4-35b-a3b-ht4/snapshots/4d08e8b145e2f489d1e1490002d3bcc53a54885c/tokenizer/vocab.json:/mnt/models/tokenizer/vocab.json:ro,z",
+    "-v",
+    "/mnt/scratch/cache/hf/hub/models--peonist-ai--halogen-qwen4-35b-a3b-ht4/snapshots/4d08e8b145e2f489d1e1490002d3bcc53a54885c/qwen4-35b-a3b-vision.hgn:/mnt/models/qwen4-35b-a3b-vision.hgn:ro,z",
+    "--env",
+    "HOME=/tmp",
+    "--env",
+    "HIP_VISIBLE_DEVICES=0",
+    "--env",
+    "HALOGEN_CHECKPOINT=/mnt/models/qwen4-35b-a3b-ht4.hgn",
+    "--env",
+    "HALOGEN_NGRAM_TABLE=/mnt/models/qwen4-35b-a3b-ht4-ngram.hgn",
+    "--env",
+    "HALOGEN_TOKENIZER=/mnt/models/tokenizer",
+    "--env",
+    "HALOGEN_VISION_TOWER=/mnt/models/qwen4-35b-a3b-vision.hgn",
+    "--env",
+    "HALOGEN_API_PORT=8001",
+    "--env",
+    "HALOGEN_CTX=32768",
+    "ghcr.io/peonist-ai/halogen-flash-server@sha256:2a239d9f167f7e00a8de62c1b05065e11d2b98f41277b990756482cde08136d1"
+   ],
+   "mtp": false,
+   "checkpoint": "peonist-ai/halogen-qwen4-35b-a3b-ht4:qwen4-35b-a3b-ht4.hgn",
+   "load_seconds": 13.4,
+   "options": {
+    "ctx_size": 32768
+   }
+  },
+  "humanevalplus": {
+   "returncode": 0,
+   "seconds": 645.6,
+   "budget_exhausted": false
+  },
+  "hle_generate": {
+   "returncode": 0,
+   "seconds": 12018.2,
+   "budget_exhausted": false
+  },
+  "hle_judge": {
+   "returncode": 0,
+   "seconds": 4749.8,
+   "budget_exhausted": false
+  }
+ },
+ "lemonade_version": "2026.53.0~1979.5841e264",
+ "hardware": {
+  "processor": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+  "memory": "124.94 GB",
+  "os": "Linux-7.0.0-43-generic (Ubuntu 24.04)"
+ },
+ "finished_at": "2026-12-17T22:11:13+00:00",
+ "speed": {
+  "d0": {
+   "samples": 4,
+   "ok": 4,
+   "prompt_tokens": 1097.0,
+   "completion_tokens": 843.5,
+   "ttft_s": 0.3521549046272412,
+   "prefill_tps": 3277.5280000000002,
+   "prefill_source": "backend",
+   "prefill_tps_client": 3123.3359571609444,
+   "decode_tps": 114.64949999999999,
+   "decode_source": "backend",
+   "decode_tps_client": 114.51500931190652,
+   "draft_accept_rate": 0.5690799873537781
+  },
+  "d32k": {
+   "samples": 4,
+   "ok": 4,
+   "prompt_tokens": 33812.0,
+   "completion_tokens": 1024.0,
+   "ttft_s": 9.17456813401077,
+   "prefill_tps": 3708.6400000000003,
+   "prefill_source": "backend",
+   "prefill_tps_client": 3686.1454935164047,
+   "decode_tps": 113.7175,
+   "decode_source": "backend",
+   "decode_tps_client": 113.5081366143126,
+   "draft_accept_rate": 0.5860956292167792
+  },
+  "concurrent": null,
+  "osl": 1024
+ },
+ "sacb": {
+  "planned": 60,
+  "completed": 60,
+  "errors": 0,
+  "truncated": 0,
+  "sampling": {
+   "temperature": 1.0,
+   "top_k": 20,
+   "top_p": 0.95
+  },
+  "score": 0.6333333333333333,
+  "ci95": 0.1219361095607647,
+  "partial_mean": 0.8678843560693407,
+  "mean_turns": 9.05,
+  "mean_tool_calls": 15.766666666666667,
+  "mean_peak_context": 12120.9,
+  "mean_completion_tokens": 3407.55,
+  "bad_tool_json": 0,
+  "regressions": 3,
+  "stop_reasons": {
+   "finished": 60
+  },
+  "by_lang": {
+   "python": {
+    "n": 31,
+    "resolved": 0.6129032258064516
+   },
+   "typescript": {
+    "n": 29,
+    "resolved": 0.6551724137931034
+   }
+  },
+  "by_category": {
+   "logic": {
+    "n": 60,
+    "resolved": 0.6333333333333333
+   }
+  },
+  "context_limit": 61440
+ },
+ "humanevalplus": {
+  "planned": 164,
+  "completed": 164,
+  "errors": 0,
+  "truncated": 0,
+  "sampling": {
+   "temperature": 1.0,
+   "top_k": 20,
+   "top_p": 0.95
+  },
+  "score": 0.9146341463414634,
+  "ci95": 0.042766129494642424,
+  "mean_completion_tokens": 578.6158536585366
+ },
+ "judge": {
+  "label": "Ternary-Bonsai-2.5-27B PTQ1_0",
+  "kind": "llama-server",
+  "repo": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+  "file": "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+  "server_args": [
+   "-ngl",
+   "99",
+   "-fa",
+   "on",
+   "-c",
+   "262144",
+   "-np",
+   "8",
+   "--jinja"
+  ],
+  "build": "ggml-org/llama.cpp@2067fd224 (PR #29676 head), HIP gfx1151",
+  "version": "version: 1.1.1-dev (build 1, commit 2067fd2)\nbuilt with GNU 13.3.0 for Linux x86_64"
+ },
+ "hle": {
+  "n": 100,
+  "judged": 100,
+  "accuracy": 0.23,
+  "ci95": 0.08248317161700318,
+  "calibration_error": null,
+  "empty_responses": 0,
+  "length_truncated": 0,
+  "unparsed_judgements": 1,
+  "mean_completion_tokens": 15212.38,
+  "by_category": {
+   "Biology/Medicine": {
+    "n": 10,
+    "accuracy": 0.2
+   },
+   "Chemistry": {
+    "n": 5,
+    "accuracy": 0.0
+   },
+   "Computer Science/AI": {
+    "n": 11,
+    "accuracy": 0.36363636363636365
+   },
+   "Engineering": {
+    "n": 3,
+    "accuracy": 0.0
+   },
+   "Humanities/Social Science": {
+    "n": 9,
+    "accuracy": 0.2222222222222222
+   },
+   "Math": {
+    "n": 45,
+    "accuracy": 0.24444444444444444
+   },
+   "Other": {
+    "n": 8,
+    "accuracy": 0.0
+   },
+   "Physics": {
+    "n": 9,
+    "accuracy": 0.4444444444444444
+   }
+  },
+  "by_answer_type": {
+   "exactMatch": {
+    "n": 76,
+    "accuracy": 0.18421052631578946
+   },
+   "multipleChoice": {
+    "n": 24,
+    "accuracy": 0.375
+   }
+  },
+  "judge_model": "Ternary-Bonsai-2.5-27B PTQ1_0",
+  "meta": {
+   "dataset": "cais/hle",
+   "revision": "5a81a4c7271a2a2a312b9a690f0c2fde837e4c29",
+   "sample": "hle-text-100-s1234",
+   "sample_size": 100,
+   "sample_sha256": "efcece77846cfb9729011da37270215ff0286c6b2365c5c6e3d0c91f60c8cb1c",
+   "text_only": true,
+   "n_cases": 100,
+   "model": "Qwen4-35B-A3B-Halogen",
+   "sampling": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 20
+   },
+   "max_tokens": 30720
+  },
+  "sample": "hle-text-100-s1234",
+  "sample_sha256": "efcece77846cfb9729011da37270215ff0286c6b2365c5c6e3d0c91f60c8cb1c"
+ }
+}
