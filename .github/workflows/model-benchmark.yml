@@ -192,6 +192,7 @@ jobs:
       - name: Run the benchmark
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_ENDPOINT: https://huggingface.co
           HLE_HF_ENDPOINT: https://huggingface.co
         run: |
           mkdir -p "$RESULT_DIR"
