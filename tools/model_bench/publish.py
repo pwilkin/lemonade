@@ -1,7 +1,6 @@
 import argparse
 import datetime as dt
 import json
-import os
 import shutil
 import sys
 from pathlib import Path
@@ -58,11 +57,15 @@ def main() -> int:
     ap.add_argument("--run-id", required=True)
     ap.add_argument("--run-url", required=True)
     ap.add_argument("--profile", default="full")
+    ap.add_argument("--model", default=None)
+    ap.add_argument("--engine", default=None)
     args = ap.parse_args()
 
     matrix = json.loads(args.matrix.read_text())
-    planned = json.loads(os.environ.get("MATRIX_PLAN") or '{"include": []}').get(
-        "include", []
+    planned = (
+        [{"model": args.model, "engine": args.engine}]
+        if args.model and args.engine
+        else []
     )
     run_dir = args.site / "data" / "results" / args.run_id
     run_dir.mkdir(parents=True, exist_ok=True)

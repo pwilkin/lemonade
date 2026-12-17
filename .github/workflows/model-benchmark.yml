@@ -1,22 +1,32 @@
 name: Model Benchmark
 
+run-name: "Benchmark ${{ inputs.model }} on ${{ inputs.engine }} (${{ inputs.profile }})"
+
 on:
-  push:
-    branches:
-      - ci/model-benchmark
-    paths:
-      - .github/workflows/model-benchmark.yml
-      - tools/model_bench/**
   workflow_dispatch:
     inputs:
-      models:
-        description: 'Model keys from tools/model_bench/matrix.json, comma-separated ("pilot" or "all")'
-        required: false
-        default: pilot
-      engines:
-        description: 'Engine ids from tools/model_bench/matrix.json, comma-separated ("pilot" or "all")'
-        required: false
-        default: pilot
+      model:
+        description: 'Model key from tools/model_bench/matrix.json'
+        required: true
+        type: choice
+        options:
+          - qwen4-35b-a3b
+          - inkling-2-mini
+      engine:
+        description: 'Engine id from tools/model_bench/matrix.json'
+        required: true
+        type: choice
+        options:
+          - llamacpp-vulkan
+          - llamacpp-rocm
+          - halobox
+          - nathanw
+          - gufo
+          - halogen
+          - loom
+          - strata
+          - rocmfpx
+          - llamacpp-hrx
       suites:
         description: 'Suites to run: speed, sacb, humanevalplus, hle'
         required: false
@@ -27,11 +37,10 @@ on:
         default: full
         type: choice
         options: [full, smoke]
-      include_experimental:
-        description: 'Also run pairs marked experimental (custom-registered checkpoints)'
+      deb_run_id:
+        description: 'Reuse the lemonade-deb artifact of this earlier run instead of building one (optional)'
         required: false
-        default: true
-        type: boolean
+        default: ''
       publish:
         description: 'Publish results to the gh-pages site'
         required: false
@@ -47,42 +56,25 @@ env:
   PYTHONUNBUFFERED: "1"
 
 jobs:
-  probe:
-    name: Probe the DevLab runner
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[probe]')
-    runs-on: [self-hosted, Linux, devlab-dispatch, strix-halo]
-    timeout-minutes: 20
-    steps:
-      - name: Describe the runner
-        run: |
-          set +e
-          echo "runner=${{ runner.name }}"; hostname; uname -a
-          nproc; free -g; df -h "$GITHUB_WORKSPACE" ${HF_HOME:+"$HF_HOME"}
-          for t in python3 node npm docker bwrap; do printf '%-8s ' "$t"; command -v "$t" >/dev/null && { "$t" --version 2>&1 | head -1; } || echo missing; done
-          bwrap --ro-bind / / --tmpfs /tmp --unshare-net true && echo "bwrap ok" || echo "bwrap failed"
-          ls "$HF_HOME/hub" 2>&1 | grep -E '^models--' | head -40
-          exit 0
-
-  plan:
-    name: Plan the matrix
-    if: github.event_name == 'workflow_dispatch'
+  resolve:
+    name: Check the model and engine
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      matrix: ${{ steps.plan.outputs.matrix }}
-      unsupported: ${{ steps.plan.outputs.unsupported }}
+      install: ${{ steps.pair.outputs.install }}
+      label: ${{ steps.pair.outputs.label }}
     steps:
       - uses: actions/checkout@v5
-      - id: plan
+      - id: pair
         run: |
-          python3 tools/model_bench/plan_matrix.py \
-            --models "${{ inputs.models }}" \
-            --engines "${{ inputs.engines }}" \
-            --include-experimental "${{ inputs.include_experimental }}"
+          python3 tools/model_bench/resolve_pair.py \
+            --model "${{ inputs.model }}" \
+            --engine "${{ inputs.engine }}"
 
   build-deb:
     name: Build Lemonade .deb
-    if: github.event_name == 'workflow_dispatch'
+    needs: resolve
+    if: inputs.deb_run_id == ''
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -139,21 +131,23 @@ jobs:
           path: |
             ${{ steps.build_deb.outputs.output-dir }}/*.deb
             ${{ steps.build_deb.outputs.output-dir }}/ppa-debs/*.deb
-          retention-days: 7
+          retention-days: 14
 
   bench:
-    name: ${{ matrix.name }}
-    needs: [plan, build-deb]
+    name: ${{ needs.resolve.outputs.label }}
+    needs: [resolve, build-deb]
+    if: >-
+      !cancelled() && needs.resolve.result == 'success' &&
+      (needs.build-deb.result == 'success' || needs.build-deb.result == 'skipped')
     runs-on: [self-hosted, Linux, devlab-dispatch, strix-halo]
     timeout-minutes: 2880
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    permissions:
+      contents: read
+      actions: read
     env:
       LEMONADE_CI_MODE: "True"
       PYTHONIOENCODING: utf-8
-      LEMONADE_VERSION: ${{ needs.build-deb.outputs.version }}
-      RESULT_DIR: ${{ github.workspace }}/bench-out/${{ matrix.model }}__${{ matrix.engine }}
+      RESULT_DIR: ${{ github.workspace }}/bench-out
     steps:
       - uses: actions/checkout@v5
 
@@ -166,10 +160,19 @@ jobs:
           sparse-checkout: examples/llama-eval
           persist-credentials: false
 
+      - name: Download the .deb
+        uses: actions/download-artifact@v7
+        with:
+          name: lemonade-deb
+          path: .
+          run-id: ${{ inputs.deb_run_id || github.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Install Lemonade (.deb)
         uses: ./.github/actions/install-lemonade-deb
         with:
-          version: ${{ env.LEMONADE_VERSION }}
+          version: ${{ needs.build-deb.outputs.version }}
+          download-artifact: 'false'
           port: auto
 
       - name: Setup Python and virtual environment
@@ -183,7 +186,7 @@ jobs:
         run: |
           set -e
           lemonade config set backend_startup_timeout_seconds=900
-          lemonade backends install ${{ matrix.install }}
+          lemonade backends install ${{ needs.resolve.outputs.install }}
           lemonade backends
 
       - name: Run the benchmark
@@ -193,8 +196,8 @@ jobs:
         run: |
           mkdir -p "$RESULT_DIR"
           .bench-venv/bin/python tools/model_bench/run_bench.py \
-            --model-key "${{ matrix.model }}" \
-            --engine "${{ matrix.engine }}" \
+            --model-key "${{ inputs.model }}" \
+            --engine "${{ inputs.engine }}" \
             --profile "${{ inputs.profile }}" \
             --suites "${{ inputs.suites }}" \
             --llama-eval llama-eval-src/examples/llama-eval \
@@ -204,13 +207,13 @@ jobs:
         if: always()
         uses: ./.github/actions/capture-server-logs
         with:
-          artifact-name: server-logs-${{ matrix.model }}__${{ matrix.engine }}
+          artifact-name: server-logs
 
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: bench-${{ matrix.model }}__${{ matrix.engine }}
+          name: bench-results
           path: ${{ env.RESULT_DIR }}
           if-no-files-found: warn
           retention-days: 90
@@ -228,15 +231,14 @@ jobs:
 
   publish:
     name: Publish results to GitHub Pages
-    needs: [plan, bench]
-    if: always() && github.event_name == 'workflow_dispatch' && inputs.publish && needs.plan.result == 'success'
+    needs: [resolve, bench]
+    if: >-
+      !cancelled() && inputs.publish && needs.resolve.result == 'success' &&
+      (needs.bench.result == 'success' || needs.bench.result == 'failure')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       contents: write
-    concurrency:
-      group: model-benchmark-pages
-      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v5
         with:
@@ -245,47 +247,44 @@ jobs:
       - name: Download results
         uses: actions/download-artifact@v7
         with:
-          pattern: bench-*
-          path: results
+          name: bench-results
+          path: results/bench-results
+        continue-on-error: true
 
-      - name: Check out the gh-pages branch
+      - name: Merge results into gh-pages and push
         run: |
           set -e
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
-          if git ls-remote --exit-code "$url" refs/heads/gh-pages >/dev/null; then
-            git clone --depth 1 --branch gh-pages "$url" site
-          else
-            mkdir site && cd site && git init -q -b gh-pages && git remote add origin "$url"
-          fi
-
-      - name: Merge results into the site
-        env:
-          MATRIX_PLAN: ${{ needs.plan.outputs.matrix }}
-        run: |
-          python3 src/tools/model_bench/publish.py \
-            --results results \
-            --site site \
-            --site-src src/tools/model_bench/site \
-            --matrix src/tools/model_bench/matrix.json \
-            --run-id "${{ github.run_id }}" \
-            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
-            --profile "${{ inputs.profile }}"
-
-      - name: Push the site
-        run: |
-          set -e
-          cd site
-          git add -A
-          if git diff --cached --quiet; then
-            echo "Nothing to publish"
-            exit 0
-          fi
-          git commit -q -m "Benchmark results from run ${{ github.run_id }}"
-          for i in 1 2 3; do
-            if git push origin HEAD:gh-pages; then exit 0; fi
-            git pull --rebase origin gh-pages || true
+          for attempt in 1 2 3 4 5 6 7 8; do
+            rm -rf site
+            if git ls-remote --exit-code "$url" refs/heads/gh-pages >/dev/null; then
+              git clone -q --depth 1 --branch gh-pages "$url" site
+            else
+              mkdir site && git -C site init -q -b gh-pages && git -C site remote add origin "$url"
+            fi
+            python3 src/tools/model_bench/publish.py \
+              --results results \
+              --site site \
+              --site-src src/tools/model_bench/site \
+              --matrix src/tools/model_bench/matrix.json \
+              --model "${{ inputs.model }}" \
+              --engine "${{ inputs.engine }}" \
+              --run-id "${{ github.run_id }}" \
+              --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+              --profile "${{ inputs.profile }}"
+            git -C site add -A
+            if git -C site diff --cached --quiet; then
+              echo "Nothing to publish"
+              exit 0
+            fi
+            git -C site commit -q -m "Benchmark ${{ inputs.model }} on ${{ inputs.engine }} (run ${{ github.run_id }})"
+            if git -C site push -q origin HEAD:gh-pages; then
+              exit 0
+            fi
+            echo "Push attempt $attempt lost a race; retrying on the new gh-pages head"
+            sleep $((RANDOM % 20 + 5))
           done
           exit 1
 
