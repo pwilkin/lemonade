@@ -1,0 +1,356 @@
+{
+ "schema": 1,
+ "profile": "full",
+ "started_at": "2026-12-17T16:47:30+00:00",
+ "run": {
+  "id": "50103477106",
+  "attempt": "1",
+  "url": "https://github.com/pwilkin/lemonade/actions/runs/50103477106",
+  "sha": "20604ecda72517310cf0186ee93392b9dcd7f670",
+  "ref": "ci/model-benchmark",
+  "runner": "ephemeral-devlab-x2-la03-s01-d03-154481147660"
+ },
+ "engine": {
+  "id": "llamacpp-rocm",
+  "label": "llama.cpp (ROCm)",
+  "recipe": "llamacpp",
+  "backend": "rocm",
+  "version": "b12973"
+ },
+ "model": {
+  "key": "inkling-2-mini",
+  "label": "Inkling-2-Mini",
+  "family": "Inkling 2",
+  "lemonade_model": "Inkling-2-Mini-GGUF",
+  "quant": "UD-Q4_K_XL (GGUF)",
+  "experimental": false
+ },
+ "config": {
+  "ctx_eval": 32768,
+  "ctx_agentic": 65536,
+  "parallel_requested": 8,
+  "sampling": {
+   "temperature": 1.0,
+   "top_p": 1.0
+  },
+  "speed_sampling": {
+   "temperature": 0
+  },
+  "speculative": false
+ },
+ "status": {
+  "speed": "ok",
+  "sacb": "ok",
+  "humanevalplus": "ok",
+  "hle": "partial"
+ },
+ "phases": {
+  "load_agentic": {
+   "slots": 8,
+   "reported": {
+    "context_tokens": 65536,
+    "kv": "per_request",
+    "requests": 8,
+    "verified": true
+   },
+   "context_tokens": 65536,
+   "recipe_options": {
+    "ctx_size": 65536,
+    "llamacpp_args": "",
+    "llamacpp_backend": "rocm",
+    "parallel_requests": 8
+   },
+   "launch_command": [
+    "./bin/llamacpp/rocm-stable/llama-b12973/llama-server",
+    "-m",
+    "/mnt/scratch/cache/hf/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Inkling-2-Mini-UD-Q4_K_XL.gguf",
+    "--ctx-size",
+    "524288",
+    "--parallel",
+    "8",
+    "--no-kv-unified",
+    "--port",
+    "8001",
+    "--jinja",
+    "--metrics",
+    "-lv",
+    "4",
+    "--mmproj",
+    "/mnt/scratch/cache/hf/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/mmproj-F16.gguf"
+   ],
+   "mtp": false,
+   "checkpoint": "unsloth/Inkling-2-Mini-GGUF:Inkling-2-Mini-UD-Q4_K_XL.gguf",
+   "load_seconds": 5.2,
+   "options": {
+    "llamacpp_backend": "rocm",
+    "ctx_size": 65536,
+    "parallel_requests": 8
+   }
+  },
+  "speed": {
+   "returncode": 0,
+   "seconds": 1111.1,
+   "budget_exhausted": false
+  },
+  "sacb": {
+   "returncode": 0,
+   "seconds": 19592.6,
+   "budget_exhausted": false
+  },
+  "load_eval": {
+   "slots": 8,
+   "reported": {
+    "context_tokens": 32768,
+    "kv": "per_request",
+    "requests": 8,
+    "verified": true
+   },
+   "context_tokens": 32768,
+   "recipe_options": {
+    "ctx_size": 32768,
+    "llamacpp_args": "",
+    "llamacpp_backend": "rocm",
+    "parallel_requests": 8
+   },
+   "launch_command": [
+    "./bin/llamacpp/rocm-stable/llama-b12973/llama-server",
+    "-m",
+    "/mnt/scratch/cache/hf/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Inkling-2-Mini-UD-Q4_K_XL.gguf",
+    "--ctx-size",
+    "262144",
+    "--parallel",
+    "8",
+    "--no-kv-unified",
+    "--port",
+    "8001",
+    "--jinja",
+    "--metrics",
+    "-lv",
+    "4",
+    "--mmproj",
+    "/mnt/scratch/cache/hf/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/mmproj-F16.gguf"
+   ],
+   "mtp": false,
+   "checkpoint": "unsloth/Inkling-2-Mini-GGUF:Inkling-2-Mini-UD-Q4_K_XL.gguf",
+   "load_seconds": 4.3,
+   "options": {
+    "llamacpp_backend": "rocm",
+    "ctx_size": 32768,
+    "parallel_requests": 8
+   }
+  },
+  "humanevalplus": {
+   "returncode": 0,
+   "seconds": 6041.4,
+   "budget_exhausted": false
+  },
+  "hle_generate": {
+   "returncode": -9,
+   "seconds": 43320.0,
+   "budget_exhausted": true
+  },
+  "hle_judge": {
+   "returncode": 0,
+   "seconds": 692.4,
+   "budget_exhausted": false
+  }
+ },
+ "lemonade_version": "2026.53.0~1979.5841e264",
+ "hardware": {
+  "processor": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+  "memory": "124.94 GB",
+  "os": "Linux-7.0.0-43-generic (Ubuntu 24.04)"
+ },
+ "finished_at": "2026-12-18T12:30:52+00:00",
+ "speed": {
+  "d0": {
+   "samples": 4,
+   "ok": 4,
+   "prompt_tokens": 1233.0,
+   "completion_tokens": 1024.0,
+   "ttft_s": 2.3593815810163505,
+   "prefill_tps": 552.125215118055,
+   "prefill_source": "backend",
+   "prefill_tps_client": 522.410753805041,
+   "decode_tps": 31.013833584068763,
+   "decode_source": "backend",
+   "decode_tps_client": 31.08003385369152
+  },
+  "d32k": {
+   "samples": 4,
+   "ok": 4,
+   "prompt_tokens": 38692.0,
+   "completion_tokens": 1024.0,
+   "ttft_s": 128.06200179597363,
+   "prefill_tps": 306.957395606699,
+   "prefill_source": "backend",
+   "prefill_tps_client": 305.6940162780638,
+   "decode_tps": 19.81856010135951,
+   "decode_source": "backend",
+   "decode_tps_client": 19.86068390682648
+  },
+  "concurrent": {
+   "concurrency": 8,
+   "requests": 16,
+   "ok": 16,
+   "wall_s": 237.7003471800126,
+   "output_tokens": 16384,
+   "aggregate_tps": 68.92711851023192,
+   "per_request_decode_tps": 9.141332118148524,
+   "errors": []
+  },
+  "osl": 1024
+ },
+ "sacb": {
+  "planned": 60,
+  "completed": 60,
+  "errors": 0,
+  "truncated": 0,
+  "sampling": {
+   "temperature": 1.0,
+   "top_p": 1.0
+  },
+  "score": 0.6833333333333333,
+  "ci95": 0.11770581659059699,
+  "partial_mean": 0.8875141597451969,
+  "mean_turns": 11.85,
+  "mean_tool_calls": 23.2,
+  "mean_peak_context": 22220.8,
+  "mean_completion_tokens": 8390.533333333333,
+  "bad_tool_json": 0,
+  "regressions": 1,
+  "stop_reasons": {
+   "finished": 60
+  },
+  "by_lang": {
+   "python": {
+    "n": 31,
+    "resolved": 0.6451612903225806
+   },
+   "typescript": {
+    "n": 29,
+    "resolved": 0.7241379310344828
+   }
+  },
+  "by_category": {
+   "logic": {
+    "n": 60,
+    "resolved": 0.6833333333333333
+   }
+  },
+  "context_limit": 61440
+ },
+ "humanevalplus": {
+  "planned": 164,
+  "completed": 164,
+  "errors": 0,
+  "truncated": 0,
+  "sampling": {
+   "temperature": 1.0,
+   "top_p": 1.0
+  },
+  "score": 0.9512195121951219,
+  "ci95": 0.032968378834709634,
+  "mean_completion_tokens": 1340.5365853658536
+ },
+ "judge": {
+  "label": "Ternary-Bonsai-2.5-27B PTQ1_0",
+  "kind": "llama-server",
+  "repo": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+  "file": "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+  "server_args": [
+   "-ngl",
+   "99",
+   "-fa",
+   "on",
+   "-c",
+   "262144",
+   "-np",
+   "8",
+   "--jinja"
+  ],
+  "build": "ggml-org/llama.cpp@2067fd224 (PR #29676 head), HIP gfx1151",
+  "version": "version: 1.1.1-dev (build 1, commit 2067fd2)\nbuilt with GNU 13.3.0 for Linux x86_64"
+ },
+ "hle": {
+  "n": 100,
+  "judged": 100,
+  "accuracy": 0.14,
+  "ci95": 0.06800945816575808,
+  "calibration_error": null,
+  "empty_responses": 51,
+  "length_truncated": 32,
+  "unparsed_judgements": 0,
+  "mean_completion_tokens": 17171.96,
+  "by_category": {
+   "?": {
+    "n": 20,
+    "accuracy": 0.0
+   },
+   "Biology/Medicine": {
+    "n": 8,
+    "accuracy": 0.125
+   },
+   "Chemistry": {
+    "n": 4,
+    "accuracy": 0.0
+   },
+   "Computer Science/AI": {
+    "n": 8,
+    "accuracy": 0.375
+   },
+   "Engineering": {
+    "n": 3,
+    "accuracy": 0.0
+   },
+   "Humanities/Social Science": {
+    "n": 8,
+    "accuracy": 0.25
+   },
+   "Math": {
+    "n": 35,
+    "accuracy": 0.2
+   },
+   "Other": {
+    "n": 7,
+    "accuracy": 0.0
+   },
+   "Physics": {
+    "n": 7,
+    "accuracy": 0.14285714285714285
+   }
+  },
+  "by_answer_type": {
+   "?": {
+    "n": 20,
+    "accuracy": 0.0
+   },
+   "exactMatch": {
+    "n": 62,
+    "accuracy": 0.14516129032258066
+   },
+   "multipleChoice": {
+    "n": 18,
+    "accuracy": 0.2777777777777778
+   }
+  },
+  "judge_model": "Ternary-Bonsai-2.5-27B PTQ1_0",
+  "meta": {
+   "dataset": "cais/hle",
+   "revision": "5a81a4c7271a2a2a312b9a690f0c2fde837e4c29",
+   "sample": "hle-text-100-s1234",
+   "sample_size": 100,
+   "sample_sha256": "efcece77846cfb9729011da37270215ff0286c6b2365c5c6e3d0c91f60c8cb1c",
+   "text_only": true,
+   "n_cases": 100,
+   "model": "Inkling-2-Mini-GGUF",
+   "sampling": {
+    "temperature": 1.0,
+    "top_p": 1.0
+   },
+   "max_tokens": null
+  },
+  "sample": "hle-text-100-s1234",
+  "sample_sha256": "efcece77846cfb9729011da37270215ff0286c6b2365c5c6e3d0c91f60c8cb1c"
+ }
+}
