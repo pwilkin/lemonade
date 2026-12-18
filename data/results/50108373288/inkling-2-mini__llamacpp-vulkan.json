@@ -1,0 +1,356 @@
+{
+ "schema": 1,
+ "profile": "full",
+ "started_at": "2026-12-17T17:07:20+00:00",
+ "run": {
+  "id": "50108373288",
+  "attempt": "1",
+  "url": "https://github.com/pwilkin/lemonade/actions/runs/50108373288",
+  "sha": "af7726a886a41beb8f33da4d4c6e2fe122d1b82f",
+  "ref": "ci/model-benchmark",
+  "runner": "ephemeral-devlab-x2-la03-s03-d05-154498496782"
+ },
+ "engine": {
+  "id": "llamacpp-vulkan",
+  "label": "llama.cpp (Vulkan)",
+  "recipe": "llamacpp",
+  "backend": "vulkan",
+  "version": "b13171"
+ },
+ "model": {
+  "key": "inkling-2-mini",
+  "label": "Inkling-2-Mini",
+  "family": "Inkling 2",
+  "lemonade_model": "Inkling-2-Mini-GGUF",
+  "quant": "UD-Q4_K_XL (GGUF)",
+  "experimental": false
+ },
+ "config": {
+  "ctx_eval": 32768,
+  "ctx_agentic": 65536,
+  "parallel_requested": 8,
+  "sampling": {
+   "temperature": 1.0,
+   "top_p": 1.0
+  },
+  "speed_sampling": {
+   "temperature": 0
+  },
+  "speculative": false
+ },
+ "status": {
+  "speed": "ok",
+  "sacb": "ok",
+  "humanevalplus": "ok",
+  "hle": "partial"
+ },
+ "phases": {
+  "load_agentic": {
+   "slots": 8,
+   "reported": {
+    "context_tokens": 65536,
+    "kv": "per_request",
+    "requests": 8,
+    "verified": true
+   },
+   "context_tokens": 65536,
+   "recipe_options": {
+    "ctx_size": 65536,
+    "llamacpp_args": "",
+    "llamacpp_backend": "vulkan",
+    "parallel_requests": 8
+   },
+   "launch_command": [
+    "./bin/llamacpp/vulkan/llama-server",
+    "-m",
+    "/mnt/scratch/cache/hf/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Inkling-2-Mini-UD-Q4_K_XL.gguf",
+    "--ctx-size",
+    "524288",
+    "--parallel",
+    "8",
+    "--no-kv-unified",
+    "--port",
+    "8001",
+    "--jinja",
+    "--metrics",
+    "-lv",
+    "4",
+    "--mmproj",
+    "/mnt/scratch/cache/hf/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/mmproj-F16.gguf"
+   ],
+   "mtp": false,
+   "checkpoint": "unsloth/Inkling-2-Mini-GGUF:Inkling-2-Mini-UD-Q4_K_XL.gguf",
+   "load_seconds": 6.1,
+   "options": {
+    "llamacpp_backend": "vulkan",
+    "ctx_size": 65536,
+    "parallel_requests": 8
+   }
+  },
+  "speed": {
+   "returncode": 0,
+   "seconds": 942.9,
+   "budget_exhausted": false
+  },
+  "sacb": {
+   "returncode": 0,
+   "seconds": 18926.8,
+   "budget_exhausted": false
+  },
+  "load_eval": {
+   "slots": 8,
+   "reported": {
+    "context_tokens": 32768,
+    "kv": "per_request",
+    "requests": 8,
+    "verified": true
+   },
+   "context_tokens": 32768,
+   "recipe_options": {
+    "ctx_size": 32768,
+    "llamacpp_args": "",
+    "llamacpp_backend": "vulkan",
+    "parallel_requests": 8
+   },
+   "launch_command": [
+    "./bin/llamacpp/vulkan/llama-server",
+    "-m",
+    "/mnt/scratch/cache/hf/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Inkling-2-Mini-UD-Q4_K_XL.gguf",
+    "--ctx-size",
+    "262144",
+    "--parallel",
+    "8",
+    "--no-kv-unified",
+    "--port",
+    "8001",
+    "--jinja",
+    "--metrics",
+    "-lv",
+    "4",
+    "--mmproj",
+    "/mnt/scratch/cache/hf/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/mmproj-F16.gguf"
+   ],
+   "mtp": false,
+   "checkpoint": "unsloth/Inkling-2-Mini-GGUF:Inkling-2-Mini-UD-Q4_K_XL.gguf",
+   "load_seconds": 5.1,
+   "options": {
+    "llamacpp_backend": "vulkan",
+    "ctx_size": 32768,
+    "parallel_requests": 8
+   }
+  },
+  "humanevalplus": {
+   "returncode": 0,
+   "seconds": 7297.7,
+   "budget_exhausted": false
+  },
+  "hle_generate": {
+   "returncode": -9,
+   "seconds": 43320.0,
+   "budget_exhausted": true
+  },
+  "hle_judge": {
+   "returncode": 0,
+   "seconds": 1668.3,
+   "budget_exhausted": false
+  }
+ },
+ "lemonade_version": "2026.53.0~1979.5841e264",
+ "hardware": {
+  "processor": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+  "memory": "124.94 GB",
+  "os": "Linux-7.0.0-43-generic (Ubuntu 24.04)"
+ },
+ "finished_at": "2026-12-18T13:14:17+00:00",
+ "speed": {
+  "d0": {
+   "samples": 4,
+   "ok": 4,
+   "prompt_tokens": 1233.0,
+   "completion_tokens": 1024.0,
+   "ttft_s": 2.940462065162137,
+   "prefill_tps": 443.41588294208555,
+   "prefill_source": "backend",
+   "prefill_tps_client": 419.3363831583387,
+   "decode_tps": 28.648024154067837,
+   "decode_source": "backend",
+   "decode_tps_client": 28.711347668032236
+  },
+  "d32k": {
+   "samples": 4,
+   "ok": 4,
+   "prompt_tokens": 38692.0,
+   "completion_tokens": 1024.0,
+   "ttft_s": 87.88589592720382,
+   "prefill_tps": 442.21723615839926,
+   "prefill_source": "backend",
+   "prefill_tps_client": 440.4434316513476,
+   "decode_tps": 24.083500181389574,
+   "decode_source": "backend",
+   "decode_tps_client": 24.135869575313055
+  },
+  "concurrent": {
+   "concurrency": 8,
+   "requests": 16,
+   "ok": 16,
+   "wall_s": 261.1814942806959,
+   "output_tokens": 16384,
+   "aggregate_tps": 62.730324922606705,
+   "per_request_decode_tps": 8.21785258520221,
+   "errors": []
+  },
+  "osl": 1024
+ },
+ "sacb": {
+  "planned": 60,
+  "completed": 60,
+  "errors": 0,
+  "truncated": 0,
+  "sampling": {
+   "temperature": 1.0,
+   "top_p": 1.0
+  },
+  "score": 0.6333333333333333,
+  "ci95": 0.1219361095607647,
+  "partial_mean": 0.8835108917713407,
+  "mean_turns": 11.666666666666666,
+  "mean_tool_calls": 23.016666666666666,
+  "mean_peak_context": 22442.8,
+  "mean_completion_tokens": 8608.016666666666,
+  "bad_tool_json": 0,
+  "regressions": 1,
+  "stop_reasons": {
+   "finished": 60
+  },
+  "by_lang": {
+   "python": {
+    "n": 31,
+    "resolved": 0.6451612903225806
+   },
+   "typescript": {
+    "n": 29,
+    "resolved": 0.6206896551724138
+   }
+  },
+  "by_category": {
+   "logic": {
+    "n": 60,
+    "resolved": 0.6333333333333333
+   }
+  },
+  "context_limit": 61440
+ },
+ "humanevalplus": {
+  "planned": 164,
+  "completed": 164,
+  "errors": 0,
+  "truncated": 0,
+  "sampling": {
+   "temperature": 1.0,
+   "top_p": 1.0
+  },
+  "score": 0.9512195121951219,
+  "ci95": 0.032968378834709634,
+  "mean_completion_tokens": 1351.9817073170732
+ },
+ "judge": {
+  "label": "Ternary-Bonsai-2.5-27B PTQ1_0",
+  "kind": "llama-server",
+  "repo": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+  "file": "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+  "server_args": [
+   "-ngl",
+   "99",
+   "-fa",
+   "on",
+   "-c",
+   "262144",
+   "-np",
+   "8",
+   "--jinja"
+  ],
+  "build": "ggml-org/llama.cpp@2067fd224 (PR #29676 head), HIP gfx1151",
+  "version": "version: 1.1.1-dev (build 1, commit 2067fd2)\nbuilt with GNU 13.3.0 for Linux x86_64"
+ },
+ "hle": {
+  "n": 100,
+  "judged": 100,
+  "accuracy": 0.15,
+  "ci95": 0.06998599859971993,
+  "calibration_error": null,
+  "empty_responses": 41,
+  "length_truncated": 32,
+  "unparsed_judgements": 0,
+  "mean_completion_tokens": 18650.22,
+  "by_category": {
+   "?": {
+    "n": 10,
+    "accuracy": 0.0
+   },
+   "Biology/Medicine": {
+    "n": 10,
+    "accuracy": 0.1
+   },
+   "Chemistry": {
+    "n": 5,
+    "accuracy": 0.0
+   },
+   "Computer Science/AI": {
+    "n": 9,
+    "accuracy": 0.2222222222222222
+   },
+   "Engineering": {
+    "n": 3,
+    "accuracy": 0.0
+   },
+   "Humanities/Social Science": {
+    "n": 9,
+    "accuracy": 0.2222222222222222
+   },
+   "Math": {
+    "n": 39,
+    "accuracy": 0.23076923076923078
+   },
+   "Other": {
+    "n": 8,
+    "accuracy": 0.0
+   },
+   "Physics": {
+    "n": 7,
+    "accuracy": 0.14285714285714285
+   }
+  },
+  "by_answer_type": {
+   "?": {
+    "n": 10,
+    "accuracy": 0.0
+   },
+   "exactMatch": {
+    "n": 68,
+    "accuracy": 0.14705882352941177
+   },
+   "multipleChoice": {
+    "n": 22,
+    "accuracy": 0.22727272727272727
+   }
+  },
+  "judge_model": "Ternary-Bonsai-2.5-27B PTQ1_0",
+  "meta": {
+   "dataset": "cais/hle",
+   "revision": "5a81a4c7271a2a2a312b9a690f0c2fde837e4c29",
+   "sample": "hle-text-100-s1234",
+   "sample_size": 100,
+   "sample_sha256": "efcece77846cfb9729011da37270215ff0286c6b2365c5c6e3d0c91f60c8cb1c",
+   "text_only": true,
+   "n_cases": 100,
+   "model": "Inkling-2-Mini-GGUF",
+   "sampling": {
+    "temperature": 1.0,
+    "top_p": 1.0
+   },
+   "max_tokens": null
+  },
+  "sample": "hle-text-100-s1234",
+  "sample_sha256": "efcece77846cfb9729011da37270215ff0286c6b2365c5c6e3d0c91f60c8cb1c"
+ }
+}
